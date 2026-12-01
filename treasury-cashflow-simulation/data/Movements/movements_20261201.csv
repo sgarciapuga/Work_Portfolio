@@ -1,0 +1,26 @@
+date,transaction_id,account_number,currency,type,category,amount,description
+2026-12-01,TX20261201000001,1000000001,USD,Deposit,Transactions,16839.79,Deposit movement
+2026-12-01,TX20261201000002,1000000001,USD,Withdraw,Transactions,-45223.59,Withdraw movement
+2026-12-01,TX20261201000003,1000000002,EUR,Deposit,Transactions,37615.82,Deposit movement
+2026-12-01,TX20261201000004,1000000002,EUR,Withdraw,Transactions,-3549.27,Withdraw movement
+2026-12-01,TX20261201000005,1000000003,GBP,Deposit,Transactions,11659.05,Deposit movement
+2026-12-01,TX20261201000006,1000000003,GBP,Withdraw,Transactions,-42515.39,Withdraw movement
+2026-12-01,TX20261201000007,2000000001,USD,Deposit,Transactions,19556.85,Deposit movement
+2026-12-01,TX20261201000008,2000000001,USD,Withdraw,Transactions,-49425.6,Withdraw movement
+2026-12-01,TX20261201000009,2000000002,EUR,Deposit,Transactions,26705.44,Deposit movement
+2026-12-01,TX20261201000010,2000000002,EUR,Withdraw,Transactions,-22381.89,Withdraw movement
+2026-12-01,TX20261201000011,2000000003,GBP,Deposit,Transactions,11299.62,Deposit movement
+2026-12-01,TX20261201000012,2000000003,GBP,Withdraw,Transactions,-30439.92,Withdraw movement
+2026-12-01,TX20261201000013,3000000001,USD,Deposit,Transactions,29295.8,Deposit movement
+2026-12-01,TX20261201000014,3000000001,USD,Withdraw,Transactions,-19770.76,Withdraw movement
+2026-12-01,TX20261201000015,3000000002,EUR,Deposit,Transactions,8198.91,Deposit movement
+2026-12-01,TX20261201000016,3000000002,EUR,Withdraw,Transactions,-39911.88,Withdraw movement
+2026-12-01,TX20261201000017,3000000003,GBP,Deposit,Transactions,42609.27,Deposit movement
+2026-12-01,TX20261201000018,3000000003,GBP,Withdraw,Transactions,-44824.84,Withdraw movement
+2026-12-01,TX20261201000019,4000000001,USD,Charges,Fees,-733.91,Bank charges
+2026-12-01,TX20261201000020,4000000001,USD,Deposit,Transactions,38433.2,Deposit movement
+2026-12-01,TX20261201000021,4000000001,USD,Withdraw,Transactions,-5911.91,Withdraw movement
+2026-12-01,TX20261201000022,4000000002,EUR,Deposit,Transactions,20735.34,Deposit movement
+2026-12-01,TX20261201000023,4000000002,EUR,Withdraw,Transactions,-12671.96,Withdraw movement
+2026-12-01,TX20261201000024,4000000003,GBP,Deposit,Transactions,34040.11,Deposit movement
+2026-12-01,TX20261201000025,4000000003,GBP,Withdraw,Transactions,-39103.08,Withdraw movement
