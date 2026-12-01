@@ -776,3 +776,16 @@ activity_date,seq,kind,category,entity_code,currency,amount,ref,description,reas
 2026-11-20,5,action,FX,,GBP,370000.0,FXE20261120-004,"TRS buys GBP 370,000 forward from BKA, value 30 Nov (FXE20261120-004: GBP 370,000 against USD 485,614 at 1.3125).","Today's 2 internal deals leave TRS short GBP 370,000 for 30 Nov. One external forward offsets the net, so TRS stays flat."
 2026-11-25,1,action,Cash,,GBP,-1600705.66,MMF-GBP-A,"TRS redeems GBP 1,600,706 from MMF-GBP-A.","Bank cash -1,524,135 is below the GBP 76,571 operating minimum."
 2026-11-25,2,action,Cash,,CHF,-383920.75,TRS-BKA-CHF-DEP,"TRS redeems CHF 383,921 from TRS-BKA-CHF-DEP.","Bank cash -300,839 is below the CHF 83,082 operating minimum."
+2026-11-30,1,event,FX,US,,,FXI20261120-001,"FXI20261120-001 settles on US's IC current accounts: TRS receives USD 288,743 and pays GBP 220,000.",
+2026-11-30,2,event,FX,CH,,,FXI20261120-002,"FXI20261120-002 settles on CH's IC current accounts: TRS receives CHF 165,036 and pays GBP 150,000.",
+2026-11-30,3,event,FX,,,,FXE20261120-003,"FXE20261120-003 settles on TRS's bank accounts: TRS receives USD 196,871 and pays CHF 165,036.",
+2026-11-30,4,event,FX,,,,FXE20261120-004,"FXE20261120-004 settles on TRS's bank accounts: TRS receives GBP 370,000 and pays USD 485,614.",
+2026-11-30,5,action,Cash,,EUR,-259120.69,MMF-EUR-A,"TRS redeems EUR 259,121 from MMF-EUR-A.","Bank cash -167,327 is below the EUR 91,794 operating minimum."
+2026-11-30,6,action,Cash,,GBP,369932.0,MMF-GBP-A,"TRS invests GBP 369,932 in MMF-GBP-A.","Bank cash 446,571 is above the GBP 76,639 operating minimum."
+2026-11-30,7,action,Cash,,CHF,-251485.55,TRS-BKA-CHF-DEP,"TRS redeems CHF 251,486 from TRS-BKA-CHF-DEP.","Bank cash -167,467 is below the CHF 84,019 operating minimum."
+2026-11-30,8,action,Cash,,USD,-1099714.28,MMF-USD-A,"TRS redeems USD 1,099,714 from MMF-USD-A.","Bank cash -999,714 is below the USD 100,000 operating minimum."
+2026-11-30,9,event,Interest,,CHF,-287.58,,Month end: net IC interest of CHF -288 is posted to the entities' current accounts (+ = TRS pays).,
+2026-11-30,10,event,Interest,,EUR,1827.73,,"Month end: net IC interest of EUR +1,828 is posted to the entities' current accounts (+ = TRS pays).",
+2026-11-30,11,event,Interest,,GBP,19095.48,,"Month end: net IC interest of GBP +19,095 is posted to the entities' current accounts (+ = TRS pays).",
+2026-11-30,12,event,Interest,,USD,5767.86,,"Month end: net IC interest of USD +5,768 is posted to the entities' current accounts (+ = TRS pays).",
+2026-11-30,13,event,Interest,IV,USD,270243.78,ICD-IV-USD-001,"Month end: USD 270,244 interest is added to the IV deposit (ICD-IV-USD-001).",
