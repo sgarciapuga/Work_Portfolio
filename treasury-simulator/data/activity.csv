@@ -786,6 +786,8 @@ activity_date,seq,kind,category,entity_code,currency,amount,ref,description,reas
 2026-11-30,8,action,Cash,,USD,-1099714.28,MMF-USD-A,"TRS redeems USD 1,099,714 from MMF-USD-A.","Bank cash -999,714 is below the USD 100,000 operating minimum."
 2026-11-30,9,event,Interest,,CHF,-287.58,,Month end: net IC interest of CHF -288 is posted to the entities' current accounts (+ = TRS pays).,
 2026-11-30,10,event,Interest,,EUR,1827.73,,"Month end: net IC interest of EUR +1,828 is posted to the entities' current accounts (+ = TRS pays).",
-2026-11-30,11,event,Interest,,GBP,19095.48,,"Month end: net IC interest of GBP +19,095 is posted to the entities' current accounts (+ = TRS pays).",
-2026-11-30,12,event,Interest,,USD,5767.86,,"Month end: net IC interest of USD +5,768 is posted to the entities' current accounts (+ = TRS pays).",
-2026-11-30,13,event,Interest,IV,USD,270243.78,ICD-IV-USD-001,"Month end: USD 270,244 interest is added to the IV deposit (ICD-IV-USD-001).",
+2026-11-30,11,event,Interest,,GBP,19095.53,,"Month end: net IC interest of GBP +19,096 is posted to the entities' current accounts (+ = TRS pays).",
+2026-11-30,12,event,Interest,,USD,5768.55,,"Month end: net IC interest of USD +5,769 is posted to the entities' current accounts (+ = TRS pays).",
+2026-11-30,13,event,Interest,IV,USD,270363.09,ICD-IV-USD-001,"Month end: USD 270,363 interest is added to the IV deposit (ICD-IV-USD-001).",
+2026-12-01,1,action,Cash,,EUR,-108907.61,MMF-EUR-A,"TRS redeems EUR 108,908 from MMF-EUR-A.","Bank cash -17,224 is below the EUR 91,684 operating minimum."
+2026-12-01,2,action,Cash,,USD,-120000.0,MMF-USD-A,"TRS redeems USD 120,000 from MMF-USD-A.","Bank cash -20,000 is below the USD 100,000 operating minimum."
