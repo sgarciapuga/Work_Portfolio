@@ -22,7 +22,7 @@ PAIRS = ["GBP/USD", "EUR/USD", "GBP/EUR", "USD/CHF"]
 
 # The dollar's side of the same rates: units of each currency per USD, so every line
 # rises when the dollar gains, plus a simulated dollar index of the three.
-USD_INDEX = "USD index"
+USD_INDEX = "USD Simulated Index"
 USD_PAIRS = [USD_INDEX, "USD/EUR", "USD/GBP", "USD/CHF"]
 # Weights of these three currencies in the ICE US Dollar Index (DXY), rescaled to add
 # up to 1. The DXY also holds JPY (13.6%), CAD (9.1%) and SEK (4.2%), which the

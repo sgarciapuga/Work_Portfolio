@@ -102,7 +102,7 @@ class DollarStoryTests(unittest.TestCase):
         _, summary = _usd([1.30, 1.25], [1.10, 1.05], usdchf=[0.80, 0.82])
         self.assertEqual(
             dollar_against_each(summary),
-            "The USD index rose +4.53%: the dollar gained on the euro +4.76%, the pound +4.00% and the franc +2.50%.",
+            "The USD Simulated Index rose +4.53%: the dollar gained on the euro +4.76%, the pound +4.00% and the franc +2.50%.",
         )
 
     def test_against_each_when_mixed(self):
@@ -129,7 +129,7 @@ class DollarStoryTests(unittest.TestCase):
         self.assertEqual(title, "The dollar has strengthened since 1 Oct")
         self.assertTrue(any(s.startswith(f"The index is at {summary.loc[USD_INDEX, 'latest']:.2f}, close to its period high")
                             for s in sentences))
-        self.assertTrue(sentences[-1].startswith("On Sat 3 Oct, the last market day, USD index +"))
+        self.assertTrue(sentences[-1].startswith("On Sat 3 Oct, the last market day, USD Simulated Index +"))
 
 
 if __name__ == "__main__":

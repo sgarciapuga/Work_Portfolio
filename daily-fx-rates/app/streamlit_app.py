@@ -2,9 +2,10 @@
 
 Two pages share the header (latest rate and period picker) and footer:
 - Overview, with two views switched by a button under the title:
-  - USD vs GBP, EUR, CHF (default): how strong the dollar is. KPI cards for a
-    simulated USD index (DXY weights for the three currencies), USD/EUR, USD/GBP
-    and USD/CHF, the dollar against each one rebased, and the index's own chart.
+  - USD vs GBP, EUR, CHF (default): how strong the dollar is. KPI cards for the
+    USD Simulated Index (DXY weights for the three currencies), USD/EUR, USD/GBP
+    and USD/CHF, the dollar against each one rebased, the index's own chart, and
+    a note at the bottom on how the index is calculated.
   - GBP, EUR, CHF vs USD: GBP, EUR and CHF against USD, the GBP/EUR rate and KPI
     cards (GBP/USD, EUR/USD, GBP/EUR, USD/CHF).
   Both views end with a period summary of their four cards.
@@ -32,6 +33,7 @@ import streamlit as st
 from fx_metrics import (
     PAIRS,
     PERIOD_PRESETS,
+    DXY_WEIGHTS,
     USD_INDEX,
     USD_INDEX_WEIGHTS,
     USD_PAIRS,
@@ -69,7 +71,7 @@ COLORS = {
     "CHF/EUR": "#8A5700",  # brown
     "CHF/GBP": "#94436D",  # plum
     # Dollar-green, a hue no other line uses. Passes the palette checks next to the
-    # violet, crimson and brown USD lines it shares a chart with, on both themes.
+    # violet, crimson and brown USD lines (its neighbours in the KPI cards), on both themes.
     USD_INDEX: "#5E8C00",
 }
 # The violet is too dark on the dark theme; a lighter step that stays apart from the blue.
@@ -92,7 +94,7 @@ DEFAULT_PRESET = "YTD"
 VIEWS = {
     "usd": (
         "USD vs GBP, EUR, CHF",
-        "How strong is the dollar: USD against GBP, EUR and CHF, and a simulated dollar index of the three.",
+        "How strong is the dollar: USD against GBP, EUR and CHF, and the USD Simulated Index of the three.",
     ),
     "currencies": (
         "GBP, EUR, CHF vs USD",
@@ -175,7 +177,7 @@ def fmt_pct(value):
 
 
 def decimals(pair):
-    """Rates show 4 decimals; the USD index, a level around 100, shows 2."""
+    """Rates show 4 decimals; the USD Simulated Index, a level around 100, shows 2."""
     return 2 if pair == USD_INDEX else 4
 
 
@@ -187,14 +189,46 @@ def section_title(text, note=None):
 
 
 def usd_index_note(base_day):
-    """What the simulated index is: the KPI card's tooltip and the chart's help icon."""
+    """Short description of the index: the KPI card's tooltip and the chart's info icon."""
     weights = ", ".join(f"USD/{cur} {weight:.0%}" for cur, weight in USD_INDEX_WEIGHTS.items())
     return (
-        "Simulated dollar index, built like the ICE US Dollar Index (DXY) from the three "
+        f"{USD_INDEX}: built like the ICE US Dollar Index (DXY) from the three "
         f"currencies in this report: a weighted geometric average of {weights} (their DXY "
         f"weights, rescaled to 100%). 100 = {fmt_day(base_day, year=True)}; it rises when the "
-        "dollar gains. The real DXY also holds JPY, CAD and SEK, so the two can differ."
+        "dollar gains. How it is calculated: see the note at the bottom of the page."
     )
+
+
+def usd_index_method(base_day):
+    """The footer note on the dollar's view: how the index is calculated, step by step."""
+    base = fmt_day(base_day, year=True)
+    dxy = ", ".join(f"{cur} {weight:.1%}" for cur, weight in DXY_WEIGHTS.items())
+    rescaled = ", ".join(f"{cur} {weight:.1%}" for cur, weight in USD_INDEX_WEIGHTS.items())
+    formula = " × ".join(
+        f"(USD/{cur} ÷ USD/{cur} on {base})<sup>{weight:.3f}</sup>" for cur, weight in USD_INDEX_WEIGHTS.items()
+    )
+    return f"""
+        <div class="fx-method">
+          <div class="fx-method-title">How the {USD_INDEX} is calculated</div>
+          <ol>
+            <li>It follows the method of the ICE US Dollar Index (DXY), using only the three
+                currencies this report stores: the euro, the pound and the Swiss franc.</li>
+            <li>Each day, take how many euros, pounds and francs one dollar buys (USD/EUR, USD/GBP
+                and USD/CHF) and divide each by its value on {base}, the first day of data.</li>
+            <li>Combine the three with a weighted geometric average (multiply them, each raised
+                to its weight) and multiply by 100:<br>
+                <span class="fx-formula">Index = 100 × {formula}</span></li>
+            <li>The weights are these currencies' weights in the DXY ({dxy}), rescaled so they
+                add up to 100%: {rescaled}.</li>
+            <li>The index is 100 on {base}. It rises when the dollar gains on the three currencies
+                and falls when it loses ground; above 100, the dollar is stronger than on {base}.</li>
+          </ol>
+          <p>It is not the DXY. The real index also holds the Japanese yen (13.6%), the Canadian
+             dollar (9.1%) and the Swedish krona (4.2%), and is based at 100 in March 1973, so its
+             level and moves differ. With the euro at about {USD_INDEX_WEIGHTS['EUR']:.0%} of the
+             weight, this index mostly follows EUR/USD.</p>
+        </div>
+        """
 
 
 def pill(value, inline=False):
@@ -251,6 +285,12 @@ CSS = (
 .fx-section { font-size: 1.15rem; font-weight: 600; margin: .2rem 0 -.4rem; }
 .fx-changes > span { opacity: .9; white-space: nowrap; }
 .fx-info { font-weight: 400; opacity: .55; cursor: help; }
+.fx-method { font-size: .85rem; line-height: 1.55; opacity: .8; border-top: 1px solid rgba(128,128,128,.3); padding-top: .75rem; margin-bottom: 1.25rem; }
+.fx-method-title { font-weight: 600; margin-bottom: .3rem; }
+.fx-method ol { margin: 0 0 .5rem; padding-left: 1.3rem; }
+.fx-method li { margin-bottom: .2rem; }
+.fx-method p { margin: 0; }
+.fx-formula { font-family: "Source Code Pro", monospace; font-size: .8rem; }
 .fx-pill { padding: .15rem .45rem; border-radius: 4px; margin-right: .35rem; font-variant-numeric: tabular-nums; }
 .fx-up { background: rgba(30,142,62,.14); color: var(--fx-up); }
 .fx-down { background: rgba(217,48,37,.12); color: var(--fx-down); }
@@ -298,27 +338,28 @@ def _filled_notes(is_raw):
     return ["" if raw else "<br>" + FILLED_NOTE for raw in is_raw]
 
 
-def performance_chart(prices, is_raw):
-    """Each column (a pair such as EUR/GBP) rebased to 100 on the first day, labelled at its end."""
+def performance_chart(prices, is_raw, quote_labels=False):
+    """Each column (a pair such as EUR/GBP) rebased to 100 on the first day, labelled at its end.
+
+    With ``quote_labels`` the end labels name only the second currency (GBP for USD/GBP):
+    on the dollar's chart every line is USD against something, so the pair adds nothing.
+    The tooltip still names the pair.
+    """
     indexed = rebased(prices, prices.columns)
     notes = _filled_notes(is_raw)
     fig = go.Figure()
     for i, pair in enumerate(indexed.columns):
         color = COLORS[pair]
         last = i == len(indexed.columns) - 1
-        is_index = pair == USD_INDEX
-        level = "index" if is_index else "rate"
         fig.add_trace(
             go.Scatter(
                 x=indexed.index,
                 y=indexed[pair],
                 name=pair,
                 mode="lines",
-                # The index is the average of the other lines: a thicker line sets it apart.
-                line=dict(color=color, width=3 if is_index else 2),
+                line=dict(color=color, width=2),
                 customdata=list(zip(prices[pair], notes if last else [""] * len(notes))),
-                hovertemplate=f"%{{y:.2f}} ({level} %{{customdata[0]:.{decimals(pair)}f}})%{{customdata[1]}}"
-                + "<extra>" + pair + "</extra>",
+                hovertemplate="%{y:.2f} (rate %{customdata[0]:.4f})%{customdata[1]}<extra>" + pair + "</extra>",
             )
         )
         # End marker in the line colour; the label beside it stays in the text colour.
@@ -344,7 +385,7 @@ def performance_chart(prices, is_raw):
         fig.add_annotation(
             x=indexed.index[-1],
             y=y,
-            text=f"{pair} {value:.1f}",
+            text=f"{pair.split('/')[1] if quote_labels else pair} {value:.1f}",
             showarrow=False,
             xanchor="left",
             xshift=8,
@@ -445,10 +486,10 @@ def overview_page():
     # Charts (the keys stay the same in both views: the CSS sizes them by key)
     left, right = st.columns(2)
     if usd_view:
-        chart_card(left, f"USD against GBP, EUR and CHF, and the USD index (rebased, {start_label} = 100)",
-                   performance_chart(period[["USD/GBP", "USD/EUR", "USD/CHF", USD_INDEX]], period["is_raw"]),
+        chart_card(left, f"USD against GBP, EUR and CHF (rebased, {start_label} = 100)",
+                   performance_chart(period[["USD/GBP", "USD/EUR", "USD/CHF"]], period["is_raw"], quote_labels=True),
                    "fx-chart-rebased")
-        chart_card(right, "USD index (simulated) with 30-day average",
+        chart_card(right, f"{USD_INDEX} with 30-day average",
                    rate_chart(period[USD_INDEX], USD_INDEX, period["is_raw"]), "fx-chart-gbpeur", note=index_note)
     else:
         chart_card(left, f"GBP, EUR and CHF against USD (rebased, {start_label} = 100)",
@@ -482,6 +523,13 @@ def overview_page():
             .map(lambda v: f"color: {UP if v > 0 else DOWN if v < 0 else 'inherit'}", subset=[since_column])
         )
         st.dataframe(styled, width="stretch")
+
+    # Methodology note for the index, as wide as the summary above it. Lines are
+    # stripped so Markdown doesn't read the indented HTML as a code block.
+    if usd_view:
+        with st.container(width=SUMMARY_WIDTH):
+            note = "\n".join(line.strip() for line in usd_index_method(pairs.index[0]).splitlines())
+            st.markdown(note, unsafe_allow_html=True)
 
 
 def other_bases_page():

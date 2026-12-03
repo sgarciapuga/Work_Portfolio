@@ -97,7 +97,7 @@ def period_story(pairs, summary, fmt=plain_change):
 
 
 # ---------------------------------------------------------
-# The dollar's view (USD against GBP, EUR and CHF, and the USD index)
+# The dollar's view (USD against GBP, EUR and CHF, and the USD Simulated Index)
 # ---------------------------------------------------------
 CURRENCY_NAMES = {"USD/EUR": "the euro", "USD/GBP": "the pound", "USD/CHF": "the franc"}
 
@@ -129,7 +129,7 @@ def dollar_against_each(summary, fmt=plain_change):
         moves_text = f"{clauses[0]}, but {clauses[1]}"
     else:
         moves_text = _join(clauses)
-    return f"The USD index {_verb(index_change)} {fmt(index_change)}: the dollar {moves_text}."
+    return f"The {USD_INDEX} {_verb(index_change)} {fmt(index_change)}: the dollar {moves_text}."
 
 
 def dollar_last_month(pairs, fmt=plain_change):

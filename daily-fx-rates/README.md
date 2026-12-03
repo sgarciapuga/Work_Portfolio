@@ -79,12 +79,13 @@ Charts have no legends: rebased lines are labelled at their end, and the dashed 
 
 **USD vs GBP, EUR, CHF** (default) shows how strong the dollar is:
 
-- KPI cards for the **USD index** and for USD/EUR, USD/GBP and USD/CHF (units of each currency per dollar, so every figure rises when the dollar gains)
-- **USD index**: a simulated dollar index built the way the ICE US Dollar Index (DXY) is built, but from the three currencies the pipeline stores. It is a weighted geometric average of the change in USD/EUR, USD/GBP and USD/CHF, using their DXY weights (57.6%, 11.9%, 3.6%) rescaled to 100% (about 79%, 16% and 5%). It is 100 on the first day of data (1 Jan 2025), whatever period is picked. The real DXY also holds JPY, CAD and SEK (27% between them), so the two can differ, and this index mostly follows the euro. The info icon beside the index chart's title explains it in the app
+- KPI cards for the **USD Simulated Index** and for USD/EUR, USD/GBP and USD/CHF (units of each currency per dollar, so every figure rises when the dollar gains)
+- **USD Simulated Index**: a dollar index built the way the ICE US Dollar Index (DXY) is built, but from the three currencies the pipeline stores. It is a weighted geometric average of the change in USD/EUR, USD/GBP and USD/CHF, using their DXY weights (57.6%, 11.9%, 3.6%) rescaled to 100% (about 79%, 16% and 5%). It is 100 on the first day of data (1 Jan 2025), whatever period is picked. The real DXY also holds JPY, CAD and SEK (27% between them), so the two can differ, and this index mostly follows the euro
 - **In brief** for the dollar: the index's change and the dollar's move against each currency, its move over the last month (when the period is longer than a month), where the index sits in the period's range and against its 30-day average, and the last market day's moves
-- USD against GBP, EUR and CHF, with the USD index, rebased to 100 on the first day of the period
-- the USD index with its 30-day average and the period high and low, with their dates
+- USD against GBP, EUR and CHF, rebased to 100 on the first day of the period; each line is labelled with its currency (GBP, EUR, CHF) and the tooltip names the pair
+- the USD Simulated Index with its 30-day average and the period high and low, with their dates
 - a period summary table for the same four
+- a note at the bottom of the page on how the index is calculated, with the formula and weights; the info icon beside the index chart's title gives the short version
 
 **GBP, EUR, CHF vs USD** has the same layout and the same numbers as Data Studio, plus the Swiss franc (USD/CHF, quoted the way the market quotes it), which Data Studio doesn't show:
 
