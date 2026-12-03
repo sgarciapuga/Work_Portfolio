@@ -65,9 +65,8 @@ if ($Reports.Count -gt 0) {
 
 # Activate conda environment
 Write-Host "`nActivating env_quarto..." -ForegroundColor Yellow
-& "C:\Users\44784\miniconda3\shell\condabin\conda-hook.ps1" | Out-Null
-conda activate env_quarto
-$env:QUARTO_PYTHON = 'C:\Users\44784\miniconda3\envs\env_quarto\python.exe'
+. "$PSScriptRoot\conda_helpers.ps1"
+Enable-CondaEnv -EnvName env_quarto
 
 # Track results
 $SuccessCount = 0

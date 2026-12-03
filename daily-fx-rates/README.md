@@ -75,7 +75,18 @@ The **CSV** button next to the date picker downloads the selected period: one ro
 
 Charts have no legends: rebased lines are labelled at their end, and the dashed line on rate charts is the 30-day average. On every chart, the tooltip marks weekends and holidays, where the rate is carried from the last market day. If the latest rate is more than 2 days old, a warning says the daily update may have failed. The app's accent colour is set in `.streamlit/config.toml` at the repository root.
 
-**Overview** has the same layout and the same numbers as Data Studio, plus the Swiss franc (USD/CHF, quoted the way the market quotes it), which Data Studio doesn't show:
+**Overview** has two views, switched by the button under the title. The page opens on the dollar's view; the choice is kept when you visit the other page and come back.
+
+**USD vs GBP, EUR, CHF** (default) shows how strong the dollar is:
+
+- KPI cards for the **USD index** and for USD/EUR, USD/GBP and USD/CHF (units of each currency per dollar, so every figure rises when the dollar gains)
+- **USD index**: a simulated dollar index built the way the ICE US Dollar Index (DXY) is built, but from the three currencies the pipeline stores. It is a weighted geometric average of the change in USD/EUR, USD/GBP and USD/CHF, using their DXY weights (57.6%, 11.9%, 3.6%) rescaled to 100% (about 79%, 16% and 5%). It is 100 on the first day of data (1 Jan 2025), whatever period is picked. The real DXY also holds JPY, CAD and SEK (27% between them), so the two can differ, and this index mostly follows the euro. The info icon beside the index chart's title explains it in the app
+- **In brief** for the dollar: the index's change and the dollar's move against each currency, its move over the last month (when the period is longer than a month), where the index sits in the period's range and against its 30-day average, and the last market day's moves
+- USD against GBP, EUR and CHF, with the USD index, rebased to 100 on the first day of the period
+- the USD index with its 30-day average and the period high and low, with their dates
+- a period summary table for the same four
+
+**GBP, EUR, CHF vs USD** has the same layout and the same numbers as Data Studio, plus the Swiss franc (USD/CHF, quoted the way the market quotes it), which Data Studio doesn't show:
 
 - KPI cards for GBP/USD, EUR/USD, GBP/EUR and USD/CHF, with the change vs the previous market day and since the start of the period
 - **In brief**: a written summary beside the KPI cards, rebuilt from the same figures whenever the data or the period changes (which currency gained, how both did against the dollar, where GBP/EUR sits in its range and against its 30-day average, and the last market day's moves). The wording rules are in [app/story.py](app/story.py), tested in [tests/test_story.py](tests/test_story.py)
@@ -104,7 +115,7 @@ The app has its own `requirements.txt`, so the daily pipeline does not install S
 Run the tests:
 
 ```bash
-python -m unittest daily-fx-rates/tests/test_fx_metrics.py
+python -m unittest daily-fx-rates/tests/test_fx_metrics.py daily-fx-rates/tests/test_story.py
 ```
 
 ## Project structure

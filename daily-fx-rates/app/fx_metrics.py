@@ -12,12 +12,23 @@ The definitions match the Google Data Studio report:
 - "since" compares the last day with the first day of the period.
 """
 
+import numpy as np
 import pandas as pd
 
 QUALITY_RAW = "raw"
 CURRENCIES = ["GBP", "EUR", "CHF", "USD"]
 QUOTED = ["EUR", "GBP", "CHF"]  # stored against USD
 PAIRS = ["GBP/USD", "EUR/USD", "GBP/EUR", "USD/CHF"]
+
+# The dollar's side of the same rates: units of each currency per USD, so every line
+# rises when the dollar gains, plus a simulated dollar index of the three.
+USD_INDEX = "USD index"
+USD_PAIRS = [USD_INDEX, "USD/EUR", "USD/GBP", "USD/CHF"]
+# Weights of these three currencies in the ICE US Dollar Index (DXY), rescaled to add
+# up to 1. The DXY also holds JPY (13.6%), CAD (9.1%) and SEK (4.2%), which the
+# pipeline doesn't store, so this index tracks the dollar against Europe only.
+DXY_WEIGHTS = {"EUR": 0.576, "GBP": 0.119, "CHF": 0.036}
+USD_INDEX_WEIGHTS = {cur: weight / sum(DXY_WEIGHTS.values()) for cur, weight in DXY_WEIGHTS.items()}
 MOVING_AVERAGE_DAYS = 30
 
 
@@ -74,9 +85,39 @@ def filter_period(pairs, start, end):
     return pairs.loc[pd.Timestamp(start) : pd.Timestamp(end)]
 
 
-def period_summary(pairs):
-    """One row per pair: latest, high, low (and the dates they happened), average,
-    change vs previous day and since start.
+def per_usd(pairs):
+    """Units of EUR, GBP and CHF that one dollar buys (USD/EUR, USD/GBP, USD/CHF)."""
+    return pd.DataFrame(
+        {"USD/EUR": 1 / pairs["EUR/USD"], "USD/GBP": 1 / pairs["GBP/USD"], "USD/CHF": pairs["USD/CHF"]}
+    )
+
+
+def usd_index(pairs):
+    """Simulated dollar index: 100 on the first row, built like the DXY.
+
+    A weighted geometric average of the change in USD/EUR, USD/GBP and USD/CHF
+    since the first row, with the rescaled DXY weights. It rises when the dollar gains.
+    """
+    rates = per_usd(pairs)
+    log_change = sum(
+        weight * np.log(rates[f"USD/{cur}"] / rates[f"USD/{cur}"].iloc[0])
+        for cur, weight in USD_INDEX_WEIGHTS.items()
+    )
+    return 100 * np.exp(log_change)
+
+
+def with_usd_view(pairs):
+    """``pairs`` plus the USD_PAIRS columns. The index is 100 on the first row, so
+    pass the full history (not a period) to keep one base date."""
+    out = pairs.copy()
+    out[["USD/EUR", "USD/GBP"]] = per_usd(pairs)[["USD/EUR", "USD/GBP"]]
+    out[USD_INDEX] = usd_index(pairs)
+    return out
+
+
+def period_summary(pairs, columns=PAIRS):
+    """One row per pair in ``columns``: latest, high, low (and the dates they happened),
+    average, change vs previous day and since start.
 
     A high or low that carries over a weekend is dated on its market day (the first one).
     """
@@ -85,7 +126,7 @@ def period_summary(pairs):
         market_days = pairs
 
     rows = {}
-    for pair in PAIRS:
+    for pair in columns:
         series = pairs[pair]
         previous = market_days[pair].iloc[-2] if len(market_days) >= 2 else float("nan")
         rows[pair] = {

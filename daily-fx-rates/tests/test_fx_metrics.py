@@ -9,6 +9,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "app"))
 from datetime import date
 
 from fx_metrics import (
+    PAIRS,
+    USD_INDEX,
+    USD_INDEX_WEIGHTS,
+    USD_PAIRS,
     filter_period,
     label_positions,
     moving_average,
@@ -18,6 +22,7 @@ from fx_metrics import (
     priced_in,
     rebased,
     to_pairs,
+    with_usd_view,
 )
 
 
@@ -137,6 +142,41 @@ class FxMetricsTests(unittest.TestCase):
         rates = RATES.copy()
         rates.loc[(rates["currency"] == "CHF") & (rates["date"] == "2026-10-02"), "fx_quality_flag"] = "filled"
         self.assertEqual(to_pairs(rates)["is_raw"].tolist(), [True, False, False, False])
+
+
+class UsdViewTests(unittest.TestCase):
+    def test_weights_are_dxy_weights_rescaled(self):
+        self.assertAlmostEqual(sum(USD_INDEX_WEIGHTS.values()), 1.0)
+        self.assertAlmostEqual(USD_INDEX_WEIGHTS["EUR"], 0.576 / 0.731)
+        self.assertAlmostEqual(USD_INDEX_WEIGHTS["GBP"] / USD_INDEX_WEIGHTS["CHF"], 0.119 / 0.036)
+
+    def test_usd_pairs_are_units_per_dollar(self):
+        view = with_usd_view(to_pairs(RATES))
+        # 1 Oct: 1 USD = 0.80 EUR = 0.75 GBP = 0.90 CHF.
+        self.assertAlmostEqual(view["USD/EUR"].iloc[0], 0.80)
+        self.assertAlmostEqual(view["USD/GBP"].iloc[0], 0.75)
+        self.assertAlmostEqual(view["USD/CHF"].iloc[0], 0.90)
+        self.assertTrue(set(USD_PAIRS) <= set(view.columns))
+
+    def test_index_starts_at_100_and_rises_with_the_dollar(self):
+        index = with_usd_view(to_pairs(RATES))[USD_INDEX]
+        self.assertAlmostEqual(index.iloc[0], 100)
+        # 2 Oct: the dollar buys more EUR (0.85) and GBP (0.80), CHF unchanged.
+        expected = 100 * (0.85 / 0.80) ** USD_INDEX_WEIGHTS["EUR"] * (0.80 / 0.75) ** USD_INDEX_WEIGHTS["GBP"]
+        self.assertAlmostEqual(index.iloc[1], expected)
+        self.assertGreater(index.iloc[1], 100)
+
+    def test_index_moves_like_a_currency_when_all_three_move_together(self):
+        # Every rate up 2%: the index is up 2% too (the weights add up to 1).
+        rates = _rates([("2026-10-01", 0.80, 0.75, "raw", 0.90), ("2026-10-02", 0.816, 0.765, "raw", 0.918)])
+        self.assertAlmostEqual(with_usd_view(to_pairs(rates))[USD_INDEX].iloc[1], 102)
+
+    def test_summary_of_usd_pairs(self):
+        summary = period_summary(with_usd_view(to_pairs(RATES)), USD_PAIRS)
+        self.assertEqual(list(summary.index), USD_PAIRS)
+        self.assertAlmostEqual(summary.loc["USD/EUR", "since_start"], 0.85 / 0.80 - 1)
+        # The currencies' view is unchanged by the extra columns.
+        self.assertEqual(list(period_summary(with_usd_view(to_pairs(RATES))).index), PAIRS)
 
 
 class LabelPositionTests(unittest.TestCase):

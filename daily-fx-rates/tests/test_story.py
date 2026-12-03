@@ -6,8 +6,18 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "app"))
 
-from fx_metrics import period_summary
-from story import against_dollar, gbp_eur_position, headline, last_market_day, period_story
+from fx_metrics import USD_INDEX, USD_PAIRS, period_summary, with_usd_view
+from story import (
+    against_dollar,
+    dollar_against_each,
+    dollar_headline,
+    dollar_last_month,
+    dollar_story,
+    gbp_eur_position,
+    headline,
+    last_market_day,
+    period_story,
+)
 
 
 def _pairs(gbpusd, eurusd, is_raw=None, start="2026-10-01"):
@@ -68,6 +78,58 @@ class StoryTests(unittest.TestCase):
         self.assertTrue(title)
         self.assertEqual(len(sentences), 3)
         self.assertTrue(all("[x]" in s for s in sentences))
+
+
+def _usd(gbpusd, eurusd, usdchf=None, **kwargs):
+    """Pairs with the dollar's view added, and the summary of its four pairs."""
+    pairs = _pairs(gbpusd, eurusd, **kwargs)
+    if usdchf is not None:
+        pairs["USD/CHF"] = usdchf
+    pairs = with_usd_view(pairs)
+    return pairs, period_summary(pairs, USD_PAIRS)
+
+
+class DollarStoryTests(unittest.TestCase):
+    def test_headline_follows_the_index(self):
+        pairs, summary = _usd([1.30, 1.25], [1.10, 1.05])  # the dollar buys more of both
+        self.assertEqual(dollar_headline(summary, pairs.index[0]), "The dollar has strengthened since 1 Oct")
+        pairs, summary = _usd([1.30, 1.35], [1.10, 1.15])
+        self.assertEqual(dollar_headline(summary, pairs.index[0]), "The dollar has weakened since 1 Oct")
+        pairs, summary = _usd([1.30, 1.30], [1.10, 1.10])
+        self.assertEqual(dollar_headline(summary, pairs.index[0]), "The dollar is level since 1 Oct")
+
+    def test_against_each_when_it_gained_on_all_three(self):
+        _, summary = _usd([1.30, 1.25], [1.10, 1.05], usdchf=[0.80, 0.82])
+        self.assertEqual(
+            dollar_against_each(summary),
+            "The USD index rose +4.53%: the dollar gained on the euro +4.76%, the pound +4.00% and the franc +2.50%.",
+        )
+
+    def test_against_each_when_mixed(self):
+        _, summary = _usd([1.30, 1.25], [1.10, 1.05], usdchf=[0.80, 0.78])
+        self.assertTrue(
+            dollar_against_each(summary).endswith(
+                "the dollar gained on the euro +4.76% and the pound +4.00%, but lost ground on the franc -2.50%."
+            )
+        )
+        _, summary = _usd([1.30, 1.25], [1.10, 1.05])  # franc flat
+        self.assertTrue(dollar_against_each(summary).endswith("and held steady against the franc +0.00%."))
+
+    def test_last_month_only_when_the_period_is_longer(self):
+        days = 40
+        gbp = [1.30] * 9 + [1.30 - 0.002 * i for i in range(days - 9)]
+        pairs, _ = _usd(gbp, [1.10] * days)
+        self.assertTrue(dollar_last_month(pairs).startswith("Over the last month alone it rose +"))
+        short, _ = _usd([1.30, 1.25], [1.10, 1.05])
+        self.assertEqual(dollar_last_month(short), "")
+
+    def test_story_mentions_the_index_level(self):
+        pairs, summary = _usd([1.30, 1.28, 1.25], [1.10, 1.08, 1.05])
+        title, sentences = dollar_story(pairs, summary)
+        self.assertEqual(title, "The dollar has strengthened since 1 Oct")
+        self.assertTrue(any(s.startswith(f"The index is at {summary.loc[USD_INDEX, 'latest']:.2f}, close to its period high")
+                            for s in sentences))
+        self.assertTrue(sentences[-1].startswith("On Sat 3 Oct, the last market day, USD index +"))
 
 
 if __name__ == "__main__":

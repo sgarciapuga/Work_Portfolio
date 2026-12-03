@@ -59,9 +59,9 @@ Start-Sleep -Seconds 2
 Write-Host ("ProcDump started (PID: {0}). Now activating conda env: {1}" -f $pdProcess.Id, $EnvName)
 
 # Source conda hook then activate requested env in this session
-& 'C:\Users\44784\miniconda3\shell\condabin\conda-hook.ps1' | Out-Null
+. "$PSScriptRoot\conda_helpers.ps1"
 try {
-    conda activate $EnvName
+    Enable-CondaEnv -EnvName $EnvName
 } catch {
     Write-Error ("Failed to activate conda env '{0}'. Ensure the env exists and conda is available." -f $EnvName)
     # Stop ProcDump if running
@@ -69,7 +69,6 @@ try {
     exit 4
 }
 
-$env:QUARTO_PYTHON = Join-Path $Env:CONDA_PREFIX 'python.exe'
 Write-Host ("Using QUARTO_PYTHON={0}" -f $env:QUARTO_PYTHON)
 
 Write-Host ("Running: quarto render {0} --execute" -f $ReportPath)
