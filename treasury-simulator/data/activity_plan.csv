@@ -1,3 +1,3 @@
 plan_date,activity_date,seq,kind,category,entity_code,currency,amount,ref,description,reason
-2026-12-02,2026-12-07,1,event,Group flows,MGT,GBP,-394658.96,F11,"MGT pays GBP 394,659: supplier invoices.",
-2026-12-02,2026-12-07,2,action,Cash,,GBP,-394658.96,MMF-GBP-A,"TRS redeems GBP 394,659 from MMF-GBP-A.","Bank cash -317,849 is below the GBP 76,810 operating minimum."
+2026-12-04,2026-12-07,1,event,Group flows,MGT,GBP,-394658.96,F11,"MGT pays GBP 394,659: supplier invoices.",
+2026-12-04,2026-12-07,2,action,Cash,,GBP,-395075.96,MMF-GBP-A,"TRS redeems GBP 395,076 from MMF-GBP-A.","Bank cash -317,849 is below the GBP 77,227 operating minimum."
