@@ -1,0 +1,190 @@
+---
+title: "Case 04 — Money Market Funds"
+subtitle: "From the Money Market Funds platform to Kyriba"
+author: "Sergio"
+date: 2026-12-07
+description: "A source-traceable Kyriba case study covering money market fund platform connectivity, deal approval, automatic balance updates and reconciliation."
+format:
+  html:
+    theme: cosmo
+    css: ../styles.css
+    toc: true
+    toc-location: right
+    number-sections: false
+    page-layout: full
+    max-width: 100%
+    code-fold: false
+    smooth-scroll: true
+execute:
+  echo: false
+  warning: false
+  error: false
+---
+
+[← Back to Kyriba TMS Transformation overview](../report.qmd)
+
+::: {.report-kicker}
+Kyriba transformation · case study 04
+:::
+
+::: {.report-intro}
+How money market fund deals moved from being entered twice, once on the Money Market Funds platform and again by hand in the legacy TMS, to flowing into Kyriba automatically once they are fully approved, with balances and reconciliation updated without manual work.
+:::
+
+::: {.callout-note}
+## Evidence boundary
+
+This case study is based on the supplied `Case 04 - Money Market Funds` presentation. The deal flow, approval steps and impact figures below are reported as described in that source. The Money Market Funds platform, fund providers and funds are not named, and the source gives no deal volumes or fund balances. The case does not add client, platform or fund names, implementation dates, or independently audited benefits.
+:::
+
+## How money market funds work in Treasury
+
+Treasury places short-term surplus cash in money market funds.
+
+1. **Treasury invests for the group.** Group entities place their surplus cash with Treasury, the central entity.
+2. **Daily liquidity.** Subscriptions and redemptions can be made daily, so cash is available when the group needs it.
+3. **One inputter, two authorisers.** All deals are entered on the Money Market Funds platform by 1 inputter and approved by 2 authorisers.
+4. **Interest is reinvested.** Interest is set up to reinvest, so it is added to the fund balance and no cash is paid out.
+5. **Multi-currency.** The platform is multi-currency, so all funds and currencies are managed in one place.
+
+Only deals that are fully approved and confirmed reach Kyriba. Before this project, deals were entered on the MMF platform and then entered again by hand in the legacy TMS.
+
+A money market fund (MMF) invests in short-term, high-quality money market instruments and is commonly used by corporate treasuries to hold surplus cash while keeping daily access to it. A subscription puts cash into a fund; a redemption takes it out.
+
+## From double entry to MMF connectivity
+
+| Before: manual process | After: MMF connectivity |
+|---|---|
+| Separate log-in to the MMF platform, outside the TMS. | The MMF platform is opened directly from Kyriba. |
+| Deals were entered on the MMF platform, then again by hand in the legacy TMS. | Only deals that are second authorised and confirmed are sent to Kyriba. Each deal becomes a financial transaction in Kyriba: MMF deal (variable balance). |
+| MMF interest reinvestment was manually reflected in the legacy TMS. | Reinvested interest updates the MMF balance in Kyriba automatically. |
+| — | Reconciliation rules (AUTOREC) match the bank statement line with the MMF deal. |
+| — | The MMF platform is connected to Kyriba via API. |
+
+AUTOREC is the name the source uses for the automatic reconciliation task, the same one described in [Case 03: Bank Statements](../Case_03_Bank_Statements/report.qmd). A variable-balance financial transaction is one whose outstanding amount changes over time, here with each subscription, redemption and reinvested interest amount.
+
+## The MMF deal flow
+
+The deal flow runs over two days: **deal entered → first approval → second approval → sent to Kyriba via API** on the trade date, then **bank statement received → AUTOREC matches the MMF deal → Treasury checks the cash position** the next morning.
+
+```{mermaid}
+%%| fig-cap: "MMF deal flow as described in the source presentation. Deals are approved on the MMF platform and sent to Kyriba on the trade date (T+0); the bank statement line is matched with the deal the next day (T+1)."
+%%| fig-alt: "On the MMF platform, an inputter enters the subscription or redemption, Authoriser 1 gives the first approval and Authoriser 2 gives the second approval, after which the deal is confirmed. On the trade date the confirmed deal is sent to Kyriba via API. In the Kyriba Financial Transactions module, MMF deals are received only when approved and confirmed and become a financial transaction: an MMF deal with a variable balance. In the Cash and Liquidity module, AUTOREC reconciliation matches the next day's bank statement subscription or redemption line with the MMF deal. The result feeds the cash position worksheet and today's expected position, which Treasury sees each morning with MMF deals and balances."
+flowchart LR
+    subgraph P["MMF platform"]
+        IN["Inputter<br/>enters the subscription<br/>or redemption"]
+        A1["Authoriser 1<br/>first approval"]
+        A2["Authoriser 2<br/>second approval,<br/>deal confirmed"]
+    end
+
+    subgraph K["Kyriba"]
+        subgraph FT["Financial Transactions"]
+            MD["MMF deal<br/>received only when<br/>approved and confirmed;<br/>financial transaction<br/>with a variable balance"]
+        end
+        subgraph CL["Cash & Liquidity"]
+            BS["Bank statement<br/>subscription or<br/>redemption line"]
+            AR(["AUTOREC<br/>reconciliation"])
+            CP["Cash position worksheet<br/>today's expected position"]
+        end
+    end
+
+    TR["Treasury<br/>sees MMF deals and<br/>balances in the cash position"]
+
+    IN --> A1 --> A2
+    A2 -->|"T+0: via API"| MD
+    MD --> AR
+    BS -->|"T+1: matched with<br/>the MMF deal"| AR
+    AR --> CP
+    CP -->|each morning| TR
+
+    classDef ext fill:#EFEFE8,stroke:#6FA1BF,stroke-width:1.5px,color:#1F3A4D
+    classDef job fill:#FFFFFF,stroke:#6FA1BF,stroke-width:1.5px,color:#1F3A4D
+    class IN,A1,A2,TR ext
+    class MD,BS,AR,CP job
+    style P fill:#E3EEF5,stroke:#6FA1BF,stroke-width:1.5px,color:#1F3A4D
+    style K fill:#E3EEF5,stroke:#6FA1BF,stroke-width:1.5px,color:#1F3A4D
+    style FT fill:#F5F9FB,stroke:#6FA1BF,stroke-width:1.5px,color:#1F3A4D
+    style CL fill:#F5F9FB,stroke:#6FA1BF,stroke-width:1.5px,color:#1F3A4D
+    linkStyle default stroke:#4A7F9E,stroke-width:1.5px
+```
+
+| Day | Step | What happens |
+|---|---|---|
+| T+0 · trade date | 1. Deal entered | The inputter enters the subscription or redemption on the MMF platform. |
+| T+0 · trade date | 2. First approval | Authoriser 1 approves the deal. |
+| T+0 · trade date | 3. Second approval | Authoriser 2 approves the deal, and it is confirmed. |
+| T+0 · trade date | 4. Sent to Kyriba via API | Kyriba receives only approved and confirmed deals. In the Financial Transactions module each one becomes a financial transaction: an MMF deal with a variable balance. |
+| T+1 · next day | 5. Bank statement received | The prior-day bank statement brings the subscription or redemption line into the Cash & Liquidity module. |
+| T+1 · next day | 6. AUTOREC matches the MMF deal | Reconciliation matches the statement line with the MMF deal already in Kyriba. |
+| T+1 · next day | 7. Treasury checks the cash position | Each morning, the cash position worksheet shows Treasury the MMF deals and balances in today's expected position. |
+
+## Link with bank statement reconciliation
+
+MMF subscriptions and redemptions are one of the seven reconciliation rules in [Case 03: Bank Statements](../Case_03_Bank_Statements/report.qmd): the statement line is matched with the financial transaction for the MMF deal (variable balance). This case supplies that forecast. Because confirmed deals reach Kyriba on the trade date, the deal is already waiting when the bank statement arrives the next morning, and the line can be matched without manual work.
+
+Reinvested interest does not move cash, so it does not appear on the bank statement. It is reflected through the balance update from the platform instead of through reconciliation.
+
+## Reported business impact
+
+The presentation reports the following outcomes:
+
+::: {.evidence-grid}
+::: {.evidence-card}
+### Automation: 0 manual entries
+
+No manual entries in the TMS for MMF deals and balances. Previously, deals and reinvested interest were keyed by hand in the legacy TMS.
+:::
+
+::: {.evidence-card}
+### Efficiency: ~1 hour a month
+
+Approximately 1 hour saved per month. Previously, it took about 1 minute per deal to key it again in the legacy TMS.
+:::
+
+::: {.evidence-card}
+### Access: 1 log-in
+
+One log-in: the MMF platform opens from Kyriba. Previously, the platform needed a separate log-in, outside the TMS.
+:::
+:::
+
+The source attributes these outcomes to the API connection between the MMF platform and Kyriba, through which deals and balances flow in automatically. It does not give the number of deals per month; at about 1 minute per deal, about 1 hour a month would correspond to roughly 60 re-keyed deals a month. That inference is added here for context only. All figures are source-reported estimates, not measured or audited savings.
+
+## Delivery contribution
+
+The case demonstrates the Treasury-functional contribution to money market fund connectivity work:
+
+- describing how Treasury uses money market funds for the group's surplus cash, including daily subscriptions and redemptions, interest reinvestment and multi-currency funds;
+- defining which deals reach Kyriba: only those entered by the inputter, approved by both authorisers and confirmed;
+- setting up each deal as a variable-balance MMF financial transaction, with reinvested interest updating the balance automatically;
+- linking MMF deals to the AUTOREC reconciliation rules, so next-day bank statement lines are matched with the deal and feed the cash position; and
+- making the automation, efficiency and access benefits visible.
+
+Technical ownership of the API connection, the platform set-up and the infrastructure is outside the evidence provided by the source presentation.
+
+## Source traceability
+
+| Report section | Source evidence | Status |
+|---|---|---|
+| How money market funds work in Treasury | Slide 2, five points on MMF use and approval | Source-derived summary |
+| Money market fund, subscription and redemption note | General treasury context | Added context, not from the source |
+| Before and after | Slide 3, manual process vs MMF connectivity | Source-derived summary |
+| Variable-balance note | Slide 3 term, explained in plain English | Added context, not from the source |
+| MMF deal flow | Slide 4, platform, module flow and T+0/T+1 timeline | Source-derived summary and redrawn diagram |
+| Link with bank statement reconciliation | Slide 4 of this case and slide 5 of Case 03 (MMF reconciliation rule) | Source-derived cross-reference |
+| Reinvested interest and the bank statement | Slides 2 and 3, interest reinvested with no cash paid out | Source-derived inference |
+| Business impact | Slide 5, automation, efficiency and access figures | Source-reported estimates |
+| Implied monthly deal count | Arithmetic on the slide 5 figures | Added context, not from the source |
+
+## Source files
+
+- [Case presentation (PDF)](presentation/Case_04_-_Money_Market_Funds.pdf){target="_blank"}
+- [Case presentation (PowerPoint)](presentation/Case_04_-_Money_Market_Funds.pptx)
+- [Kyriba transformation overview](../report.qmd)
+- [Case 01: FX Platform Integration](../Case_01_FX_Integration/report.qmd)
+- [Case 02: Payments Connectivity](../Case_02_Payments_Connectivity/report.qmd)
+- [Case 03: Bank Statements](../Case_03_Bank_Statements/report.qmd)
+
+::: {.report-footer}
+Source: `Case 04 - Money Market Funds` presentation supplied for the Kyriba transformation portfolio. Quantitative claims are reproduced with the source's approximate qualifiers.
+:::

@@ -44,6 +44,7 @@ $AllReports = @(
     "kyriba-transformation/Case_01_FX_Integration/report.qmd",
     "kyriba-transformation/Case_02_Payments_Connectivity/report.qmd",
     "kyriba-transformation/Case_03_Bank_Statements/report.qmd",
+    "kyriba-transformation/Case_04_Money_Market_Funds/report.qmd",
     "fx-prime-brokerage-collateral/report.qmd",
     "treasury-cashflow-simulation/report.qmd",
     "daily-fx-rates/report.qmd",

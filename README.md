@@ -12,12 +12,13 @@ The portfolio is published as a Quarto website. The landing page is [index.qmd](
 | Kyriba Case 01: FX Platform Integration | [kyriba-transformation/Case_01_FX_Integration/report.qmd](kyriba-transformation/Case_01_FX_Integration/report.qmd) | [docs/kyriba-transformation/Case_01_FX_Integration/report.html](docs/kyriba-transformation/Case_01_FX_Integration/report.html) |
 | Kyriba Case 02: Payments Connectivity | [kyriba-transformation/Case_02_Payments_Connectivity/report.qmd](kyriba-transformation/Case_02_Payments_Connectivity/report.qmd) | [docs/kyriba-transformation/Case_02_Payments_Connectivity/report.html](docs/kyriba-transformation/Case_02_Payments_Connectivity/report.html) |
 | Kyriba Case 03: Bank Statements | [kyriba-transformation/Case_03_Bank_Statements/report.qmd](kyriba-transformation/Case_03_Bank_Statements/report.qmd) | [docs/kyriba-transformation/Case_03_Bank_Statements/report.html](docs/kyriba-transformation/Case_03_Bank_Statements/report.html) |
+| Kyriba Case 04: Money Market Funds | [kyriba-transformation/Case_04_Money_Market_Funds/report.qmd](kyriba-transformation/Case_04_Money_Market_Funds/report.qmd) | [docs/kyriba-transformation/Case_04_Money_Market_Funds/report.html](docs/kyriba-transformation/Case_04_Money_Market_Funds/report.html) |
 | FX Prime Brokerage Collateral | [fx-prime-brokerage-collateral/report.qmd](fx-prime-brokerage-collateral/report.qmd) | [docs/fx-prime-brokerage-collateral/report.html](docs/fx-prime-brokerage-collateral/report.html) |
 | Treasury Cashflow Simulation | [treasury-cashflow-simulation/report.qmd](treasury-cashflow-simulation/report.qmd) | [docs/treasury-cashflow-simulation/report.html](docs/treasury-cashflow-simulation/report.html) |
 | Daily FX Rates | [daily-fx-rates/report.qmd](daily-fx-rates/report.qmd) | [docs/daily-fx-rates/report.html](docs/daily-fx-rates/report.html) |
 | Create Date Table | [create-date-table/report.qmd](create-date-table/report.qmd) | [docs/create-date-table/report.html](docs/create-date-table/report.html) |
 
-- **Kyriba TMS Transformation** — a source-traceable case study of Kyriba Treasury Management System functional design, data governance, integrations and continuous improvement, built from a supplied presentation. Includes an Accounting deep dive, Case 01 on FX platform integration, Case 02 on payments connectivity and Case 03 on bank statements.
+- **Kyriba TMS Transformation** — a source-traceable case study of Kyriba Treasury Management System functional design, data governance, integrations and continuous improvement, built from a supplied presentation. Includes an Accounting deep dive, Case 01 on FX platform integration, Case 02 on payments connectivity, Case 03 on bank statements and Case 04 on money market funds.
 - **FX Prime Brokerage Collateral** — a reproducible Python pipeline generating synthetic FX portfolio, limits, mark-to-market and collateral datasets, connected to a Power BI dashboard.
 - **Treasury Cashflow Simulation** — synthetic daily cash movements, internal sweeps, and cash-position reporting persisted to PostgreSQL.
 - **Daily FX Rates** — daily FX-rate ingestion from the Frankfurter API with historical backfill, data-quality flags, and PostgreSQL storage, shown in a [live Streamlit app](https://fx-rates-sergio.streamlit.app).
@@ -38,7 +39,8 @@ Work_Portfolio/
 │   ├── accounting/              # example sub-project page
 │   ├── Case_01_FX_Integration/  # focused FX integration case
 │   ├── Case_02_Payments_Connectivity/  # focused payments connectivity case
-│   └── Case_03_Bank_Statements/        # focused bank statements case
+│   ├── Case_03_Bank_Statements/        # focused bank statements case
+│   └── Case_04_Money_Market_Funds/     # focused money market funds case
 ├── fx-prime-brokerage-collateral/
 ├── treasury-cashflow-simulation/
 ├── daily-fx-rates/

@@ -15,6 +15,7 @@ project:
     - kyriba-transformation/Case_01_FX_Integration/report.qmd
     - kyriba-transformation/Case_02_Payments_Connectivity/report.qmd
     - kyriba-transformation/Case_03_Bank_Statements/report.qmd
+    - kyriba-transformation/Case_04_Money_Market_Funds/report.qmd
 
 website:
   title: "Professional Portfolio"
@@ -34,6 +35,8 @@ website:
             text: "Case 02: Payments Connectivity"
           - href: kyriba-transformation/Case_03_Bank_Statements/report.qmd
             text: "Case 03: Bank Statements"
+          - href: kyriba-transformation/Case_04_Money_Market_Funds/report.qmd
+            text: "Case 04: Money Market Funds"
       - href: fx-prime-brokerage-collateral/report.qmd
         text: FX Prime Brokerage Collateral
       - href: treasury-cashflow-simulation/report.qmd

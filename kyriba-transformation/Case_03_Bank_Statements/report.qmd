@@ -210,6 +210,7 @@ Technical ownership of the bank and aggregator connections, statement formats an
 - [Kyriba transformation overview](../report.qmd)
 - [Case 01: FX Platform Integration](../Case_01_FX_Integration/report.qmd)
 - [Case 02: Payments Connectivity](../Case_02_Payments_Connectivity/report.qmd)
+- [Case 04: Money Market Funds](../Case_04_Money_Market_Funds/report.qmd)
 
 ::: {.report-footer}
 Source: `Case 03 - Bank Statements` presentation supplied for the Kyriba transformation portfolio. Quantitative claims are reproduced with the source's approximate qualifiers.

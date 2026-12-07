@@ -1,8 +1,14 @@
 """FX rates report in Streamlit, based on the Google Data Studio report.
 
 Two pages share the header (latest rate and period picker) and footer:
-- Overview: GBP, EUR and CHF against USD, the GBP/EUR rate, KPI cards (GBP/USD,
-  EUR/USD, GBP/EUR, USD/CHF) and a period summary.
+- Overview, with two views switched by a button under the title:
+  - USD vs GBP, EUR, CHF (default): how strong the dollar is. KPI cards for the
+    USD Simulated Index (DXY weights for the three currencies), USD/EUR, USD/GBP
+    and USD/CHF, the dollar against each one rebased, the index's own chart, and
+    a note at the bottom on how the index is calculated.
+  - GBP, EUR, CHF vs USD: GBP, EUR and CHF against USD, the GBP/EUR rate and KPI
+    cards (GBP/USD, EUR/USD, GBP/EUR, USD/CHF).
+  Both views end with a period summary of their four cards.
 - Against GBP & EUR: EUR, CHF and USD against GBP, GBP, CHF and USD against EUR,
   and the EUR/USD and GBP/USD rates.
 
@@ -27,6 +33,10 @@ import streamlit as st
 from fx_metrics import (
     PAIRS,
     PERIOD_PRESETS,
+    DXY_WEIGHTS,
+    USD_INDEX,
+    USD_INDEX_WEIGHTS,
+    USD_PAIRS,
     filter_period,
     label_positions,
     moving_average,
@@ -36,8 +46,9 @@ from fx_metrics import (
     priced_in,
     rebased,
     to_pairs,
+    with_usd_view,
 )
-from story import period_story
+from story import dollar_story, period_story
 
 APP_DIR = Path(__file__).resolve().parent
 REPO_ROOT = APP_DIR.parents[1]
@@ -59,6 +70,9 @@ COLORS = {
     "CHF/USD": "#8A5700",  # brown (the same rate, the franc's side)
     "CHF/EUR": "#8A5700",  # brown
     "CHF/GBP": "#94436D",  # plum
+    # Dollar-green, a hue no other line uses. Passes the palette checks next to the
+    # violet, crimson and brown USD lines (its neighbours in the KPI cards), on both themes.
+    USD_INDEX: "#5E8C00",
 }
 # The violet is too dark on the dark theme; a lighter step that stays apart from the blue.
 DARK_COLORS = {"USD/GBP": "#AC72DA"}
@@ -74,6 +88,20 @@ SUMMARY_WIDTH = len(PAIRS) * KPI_CARD_WIDTH + (len(PAIRS) - 1) * KPI_GAP  # line
 DATE_PICKER_WIDTH = 260
 TREND_COLORS = {"light": ("#1E8E3E", "#D93025"), "dark": ("#5BC97A", "#F28B82")}
 DEFAULT_PRESET = "YTD"
+
+# Overview has two views of the same rates, switched by a button under the title:
+# (label on the button, subtitle). The dollar's view is the default.
+VIEWS = {
+    "usd": (
+        "USD vs GBP, EUR, CHF",
+        "How strong is the dollar: USD against GBP, EUR and CHF, and the USD Simulated Index of the three.",
+    ),
+    "currencies": (
+        "GBP, EUR, CHF vs USD",
+        "GBP vs EUR: performance against USD and the GBP/EUR rate, with the Swiss franc alongside.",
+    ),
+}
+DEFAULT_VIEW = "usd"
 
 # Data is reloaded once a day at this time. The pipeline stores the day's
 # rates in the evening (scheduled 18:37 UTC), so they are always in the database by then.
@@ -148,8 +176,59 @@ def fmt_pct(value):
     return "–" if pd.isna(value) else f"{value:+.2%}"
 
 
-def section_title(text):
-    st.markdown(f'<div class="fx-section">{text}</div>', unsafe_allow_html=True)
+def decimals(pair):
+    """Rates show 4 decimals; the USD Simulated Index, a level around 100, shows 2."""
+    return 2 if pair == USD_INDEX else 4
+
+
+def section_title(text, note=None):
+    """A card title; ``note`` adds an info icon that shows it on hover. (Streamlit's own
+    help icon would make the card taller than the one beside it.)"""
+    icon = f' <span class="fx-info" title="{note}">ⓘ</span>' if note else ""
+    st.markdown(f'<div class="fx-section">{text}{icon}</div>', unsafe_allow_html=True)
+
+
+def usd_index_note(base_day):
+    """Short description of the index: the KPI card's tooltip and the chart's info icon."""
+    weights = ", ".join(f"USD/{cur} {weight:.0%}" for cur, weight in USD_INDEX_WEIGHTS.items())
+    return (
+        f"{USD_INDEX}: built like the ICE US Dollar Index (DXY) from the three "
+        f"currencies in this report: a weighted geometric average of {weights} (their DXY "
+        f"weights, rescaled to 100%). 100 = {fmt_day(base_day, year=True)}; it rises when the "
+        "dollar gains. How it is calculated: see the note at the bottom of the page."
+    )
+
+
+def usd_index_method(base_day):
+    """The footer note on the dollar's view: how the index is calculated, step by step."""
+    base = fmt_day(base_day, year=True)
+    dxy = ", ".join(f"{cur} {weight:.1%}" for cur, weight in DXY_WEIGHTS.items())
+    rescaled = ", ".join(f"{cur} {weight:.1%}" for cur, weight in USD_INDEX_WEIGHTS.items())
+    formula = " × ".join(
+        f"(USD/{cur} ÷ USD/{cur} on {base})<sup>{weight:.3f}</sup>" for cur, weight in USD_INDEX_WEIGHTS.items()
+    )
+    return f"""
+        <div class="fx-method">
+          <div class="fx-method-title">How the {USD_INDEX} is calculated</div>
+          <ol>
+            <li>It follows the method of the ICE US Dollar Index (DXY), using only the three
+                currencies this report stores: the euro, the pound and the Swiss franc.</li>
+            <li>Each day, take how many euros, pounds and francs one dollar buys (USD/EUR, USD/GBP
+                and USD/CHF) and divide each by its value on {base}, the first day of data.</li>
+            <li>Combine the three with a weighted geometric average (multiply them, each raised
+                to its weight) and multiply by 100:<br>
+                <span class="fx-formula">Index = 100 × {formula}</span></li>
+            <li>The weights are these currencies' weights in the DXY ({dxy}), rescaled so they
+                add up to 100%: {rescaled}.</li>
+            <li>The index is 100 on {base}. It rises when the dollar gains on the three currencies
+                and falls when it loses ground; above 100, the dollar is stronger than on {base}.</li>
+          </ol>
+          <p>It is not the DXY. The real index also holds the Japanese yen (13.6%), the Canadian
+             dollar (9.1%) and the Swedish krona (4.2%), and is based at 100 in March 1973, so its
+             level and moves differ. With the euro at about {USD_INDEX_WEIGHTS['EUR']:.0%} of the
+             weight, this index mostly follows EUR/USD.</p>
+        </div>
+        """
 
 
 def pill(value, inline=False):
@@ -191,8 +270,9 @@ CSS = (
     # Top padding clears the app bar that holds the page links.
     ".block-container { padding: 3.5rem 2.5rem 1rem; max-width: none; }\n"
     "@media (max-width: 640px) { .block-container { padding: 3.5rem 1rem 1rem; } }\n"
-    # Overview: the charts take the screen height left after the rest of the page (about 714px).
-    + chart_height_css(OVERVIEW_CHARTS, "--fx-chart-height", "clamp(380px, calc(100vh - 714px), 900px)")
+    # Overview: the charts take the screen height left after the rest of the page (about
+    # 762px, including the 48px row of the view button).
+    + chart_height_css(OVERVIEW_CHARTS, "--fx-chart-height", "clamp(380px, calc(100vh - 762px), 900px)")
     # Against GBP & EUR: two rows of charts share the height left after the header and footer.
     + chart_height_css(OTHER_BASES_CHARTS, "--fx-grid-height", "clamp(340px, calc((100vh - 409px) / 2), 700px)")
     + """@media (max-width: 640px) { :root { --fx-chart-height: 380px; --fx-grid-height: 340px; } }
@@ -204,6 +284,13 @@ CSS = (
 .fx-changes { display: flex; flex-wrap: wrap; gap: .4rem 1rem; font-size: .9rem; padding-bottom: .9rem; }
 .fx-section { font-size: 1.15rem; font-weight: 600; margin: .2rem 0 -.4rem; }
 .fx-changes > span { opacity: .9; white-space: nowrap; }
+.fx-info { font-weight: 400; opacity: .55; cursor: help; }
+.fx-method { font-size: .85rem; line-height: 1.55; opacity: .8; border-top: 1px solid rgba(128,128,128,.3); padding-top: .75rem; margin-bottom: 1.25rem; }
+.fx-method-title { font-weight: 600; margin-bottom: .3rem; }
+.fx-method ol { margin: 0 0 .5rem; padding-left: 1.3rem; }
+.fx-method li { margin-bottom: .2rem; }
+.fx-method p { margin: 0; }
+.fx-formula { font-family: "Source Code Pro", monospace; font-size: .8rem; }
 .fx-pill { padding: .15rem .45rem; border-radius: 4px; margin-right: .35rem; font-variant-numeric: tabular-nums; }
 .fx-up { background: rgba(30,142,62,.14); color: var(--fx-up); }
 .fx-down { background: rgba(217,48,37,.12); color: var(--fx-down); }
@@ -251,8 +338,13 @@ def _filled_notes(is_raw):
     return ["" if raw else "<br>" + FILLED_NOTE for raw in is_raw]
 
 
-def performance_chart(prices, is_raw):
-    """Each column (a pair such as EUR/GBP) rebased to 100 on the first day, labelled at its end."""
+def performance_chart(prices, is_raw, quote_labels=False):
+    """Each column (a pair such as EUR/GBP) rebased to 100 on the first day, labelled at its end.
+
+    With ``quote_labels`` the end labels name only the second currency (GBP for USD/GBP):
+    on the dollar's chart every line is USD against something, so the pair adds nothing.
+    The tooltip still names the pair.
+    """
     indexed = rebased(prices, prices.columns)
     notes = _filled_notes(is_raw)
     fig = go.Figure()
@@ -293,7 +385,7 @@ def performance_chart(prices, is_raw):
         fig.add_annotation(
             x=indexed.index[-1],
             y=y,
-            text=f"{pair} {value:.1f}",
+            text=f"{pair.split('/')[1] if quote_labels else pair} {value:.1f}",
             showarrow=False,
             xanchor="left",
             xshift=8,
@@ -307,7 +399,8 @@ def performance_chart(prices, is_raw):
 
 
 def rate_chart(series, pair, is_raw):
-    """A rate with its 30-day average and the period high and low (with their dates)."""
+    """A rate (or the USD index) with its 30-day average and the period high and low (with their dates)."""
+    digits = decimals(pair)
     fig = go.Figure()
     fig.add_trace(
         go.Scatter(
@@ -316,7 +409,7 @@ def rate_chart(series, pair, is_raw):
             name=pair,
             mode="lines",
             line=dict(color=COLORS[pair], width=2),
-            hovertemplate="%{y:.4f}<extra>" + pair + "</extra>",
+            hovertemplate=f"%{{y:.{digits}f}}<extra>{pair}</extra>",
         )
     )
     fig.add_trace(
@@ -327,7 +420,7 @@ def rate_chart(series, pair, is_raw):
             mode="lines",
             line=dict(color=REFERENCE_GREY, width=1.5, dash="dash"),
             customdata=_filled_notes(is_raw),
-            hovertemplate="%{y:.4f}%{customdata}<extra>30-day average</extra>",
+            hovertemplate=f"%{{y:.{digits}f}}%{{customdata}}<extra>30-day average</extra>",
         )
     )
     for label, day in (("High", series.idxmax()), ("Low", series.idxmin())):
@@ -335,7 +428,7 @@ def rate_chart(series, pair, is_raw):
         fig.add_hline(
             y=value,
             line=dict(color=REFERENCE_GREY, width=1, dash="dot"),
-            annotation_text=f"{label} {value:.4f} on {fmt_day(day)}",
+            annotation_text=f"{label} {value:.{digits}f} on {fmt_day(day)}",
             annotation_position="top left" if label == "High" else "bottom left",
             annotation_font_size=11,
             annotation_bgcolor="rgba(128,128,128,.18)",
@@ -343,25 +436,32 @@ def rate_chart(series, pair, is_raw):
     return _base_layout(fig, series.index)
 
 
-def chart_card(column, title, fig, key):
+def chart_card(column, title, fig, key, note=None):
     with column.container(border=True):
-        section_title(title)
+        section_title(title, note)
         st.plotly_chart(fig, width="stretch", height=CHART_HEIGHT, config=CHART_CONFIG, key=key)
 
 
 # ---------------------------------------------------------
-# Pages (they read `period`, `summary` and `since_label`, set below before nav.run())
+# Pages (they read `period`, `pairs` and `since_label`, set below before nav.run())
 # ---------------------------------------------------------
 def overview_page():
+    # The dollar's view (default) or the currencies' view, picked under the title.
+    usd_view = st.session_state.view == "usd"
+    columns = USD_PAIRS if usd_view else PAIRS
+    summary = period_summary(period, columns)
+    index_note = usd_index_note(pairs.index[0])
+
     # KPI cards
     kpi_row = st.container(horizontal=True, gap=KPI_GAP, key="fx-kpi-row")
-    for pair in PAIRS:
+    for pair in columns:
         row = summary.loc[pair]
+        tooltip = f' title="{index_note}"' if pair == USD_INDEX else ""
         with kpi_row.container(border=True, width=KPI_CARD_WIDTH):
             st.markdown(
                 f"""
-                <div class="fx-pair">{pair}<span class="fx-dot" style="background:{COLORS[pair]}"></span></div>
-                <div class="fx-value">{row.latest:.4f}</div>
+                <div class="fx-pair"{tooltip}>{pair}<span class="fx-dot" style="background:{COLORS[pair]}"></span></div>
+                <div class="fx-value">{row.latest:.{decimals(pair)}f}</div>
                 <div class="fx-changes">
                   <span>{pill(row.vs_previous_day)}vs previous day</span>
                   <span>{pill(row.since_start)}{since_label}</span>
@@ -371,7 +471,8 @@ def overview_page():
             )
 
     # In brief: a written summary of the period, rebuilt from the same figures on every run.
-    story_title, sentences = period_story(period, summary, fmt=lambda change: pill(change, inline=True))
+    story = dollar_story if usd_view else period_story
+    story_title, sentences = story(period, summary, fmt=lambda change: pill(change, inline=True))
     with kpi_row.container(border=True, key="fx-story"):
         st.markdown(
             f"""
@@ -382,11 +483,18 @@ def overview_page():
             unsafe_allow_html=True,
         )
 
-    # Charts
+    # Charts (the keys stay the same in both views: the CSS sizes them by key)
     left, right = st.columns(2)
-    chart_card(left, f"GBP, EUR and CHF against USD (rebased, {start_label} = 100)",
-               performance_chart(priced_in(period, "USD"), period["is_raw"]), "fx-chart-rebased")
-    chart_card(right, "GBP/EUR with 30-day average", rate_chart(period["GBP/EUR"], "GBP/EUR", period["is_raw"]), "fx-chart-gbpeur")
+    if usd_view:
+        chart_card(left, f"USD against GBP, EUR and CHF (rebased, {start_label} = 100)",
+                   performance_chart(period[["USD/GBP", "USD/EUR", "USD/CHF"]], period["is_raw"], quote_labels=True),
+                   "fx-chart-rebased")
+        chart_card(right, f"{USD_INDEX} with 30-day average",
+                   rate_chart(period[USD_INDEX], USD_INDEX, period["is_raw"]), "fx-chart-gbpeur", note=index_note)
+    else:
+        chart_card(left, f"GBP, EUR and CHF against USD (rebased, {start_label} = 100)",
+                   performance_chart(priced_in(period, "USD"), period["is_raw"]), "fx-chart-rebased")
+        chart_card(right, "GBP/EUR with 30-day average", rate_chart(period["GBP/EUR"], "GBP/EUR", period["is_raw"]), "fx-chart-gbpeur")
 
     # Period summary
     with st.container(border=True, width=SUMMARY_WIDTH):
@@ -403,13 +511,25 @@ def overview_page():
                 "since_start": since_column,
             }
         )
+        levels = ["Latest", "High", "Low", "Average"]
+        rows_by_digits = {d: [p for p in table.index if decimals(p) == d] for d in (2, 4)}
+        styled = table.style
+        for digits, rows in rows_by_digits.items():
+            if rows:
+                styled = styled.format(f"{{:.{digits}f}}", subset=pd.IndexSlice[rows, levels])
         styled = (
-            table.style.format("{:.4f}", subset=["Latest", "High", "Low", "Average"])
-            .format(fmt_day, subset=["High on", "Low on"])
+            styled.format(fmt_day, subset=["High on", "Low on"])
             .format(fmt_pct, subset=[since_column])
             .map(lambda v: f"color: {UP if v > 0 else DOWN if v < 0 else 'inherit'}", subset=[since_column])
         )
         st.dataframe(styled, width="stretch")
+
+    # Methodology note for the index, as wide as the summary above it. Lines are
+    # stripped so Markdown doesn't read the indented HTML as a code block.
+    if usd_view:
+        with st.container(width=SUMMARY_WIDTH):
+            note = "\n".join(line.strip() for line in usd_index_method(pairs.index[0]).splitlines())
+            st.markdown(note, unsafe_allow_html=True)
 
 
 def other_bases_page():
@@ -425,11 +545,7 @@ def other_bases_page():
 
 
 PAGES = {
-    "Overview": (
-        overview_page,
-        "overview",
-        "GBP vs EUR: performance against USD and the GBP/EUR rate, with the Swiss franc alongside.",
-    ),
+    "Overview": (overview_page, "overview", None),  # subtitle depends on the view (VIEWS)
     "Against GBP & EUR": (
         other_bases_page,
         "against-gbp-eur",
@@ -462,6 +578,8 @@ pairs = to_pairs(rows)
 if pairs.empty:
     st.error("No FX rates found.")
     st.stop()
+# Built on the full history, so the USD index is 100 on the first day of data whatever the period.
+pairs = with_usd_view(pairs)
 
 first_day, last_day = pairs.index.min().date(), pairs.index.max().date()
 
@@ -477,11 +595,37 @@ def _clear_preset():
     st.session_state.preset = None
 
 
+# Overview's view lives in `view`, not in the button's own key: Streamlit drops a
+# widget's value on a page that doesn't show it, and the view should survive a
+# visit to the other page.
+if "view" not in st.session_state:
+    st.session_state.view = DEFAULT_VIEW
+st.session_state.view_picker = st.session_state.view
+
+
+def _keep_view():
+    if st.session_state.view_picker is None:  # clicking the selected option clears it: keep the view
+        st.session_state.view_picker = st.session_state.view
+    else:
+        st.session_state.view = st.session_state.view_picker
+
+
 # Shared header: the period controls keep their values when switching pages.
+on_overview = nav.title == "Overview"
+subtitle = VIEWS[st.session_state.view][1] if on_overview else PAGES[nav.title][2]
 header, controls = st.columns(2, vertical_alignment="bottom")
 with header:
     st.title("FX rates")
-    st.markdown(f'<p class="fx-subtitle">{PAGES[nav.title][2]}</p>', unsafe_allow_html=True)
+    st.markdown(f'<p class="fx-subtitle">{subtitle}</p>', unsafe_allow_html=True)
+    if on_overview:
+        st.segmented_control(
+            "View",
+            list(VIEWS),
+            format_func=lambda view: VIEWS[view][0],
+            key="view_picker",
+            on_change=_keep_view,
+            label_visibility="collapsed",
+        )
 with controls.container(horizontal_alignment="right"):
     st.markdown(
         f'<div class="fx-updated">Latest rate: <b>{fmt_day(last_day, year=True)}</b></div>',
@@ -516,7 +660,6 @@ if len(period) < 2:
     st.warning("Pick a period of at least two days.")
     st.stop()
 
-summary = period_summary(period)
 start_label = fmt_day(period.index[0])
 since_label = f"since {start_label}"
 

@@ -277,6 +277,7 @@ The source presentation does not provide approved quantitative measures, dates, 
 - [Case 01: FX Platform Integration](Case_01_FX_Integration/report.qmd) — redesigning FX execution from manual re-entry to connected execution.
 - [Case 02: Payments Connectivity](Case_02_Payments_Connectivity/report.qmd) — replacing manual netting files, bank portals and faxes with direct bank connectivity and one approval point.
 - [Case 03: Bank Statements](Case_03_Bank_Statements/report.qmd) — replacing bank portal downloads and SharePoint files with automatic statements, reconciliation rules and one daily cash position.
+- [Case 04: Money Market Funds](Case_04_Money_Market_Funds/report.qmd) — connecting the MMF platform to Kyriba via API, so approved deals, reinvested interest and reconciliation flow in without manual entry.
 
 # Appendix
 
