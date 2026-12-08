@@ -800,3 +800,4 @@ activity_date,seq,kind,category,entity_code,currency,amount,ref,description,reas
 2026-12-02,7,event,Interest,,CHF,-252.47,TRS-BKA-CHF-DEP,TRS receives CHF -252 interest on TRS-BKA-CHF-DEP for Nov 2026 (paid on business day 2).,
 2026-12-02,8,event,Interest,,USD,353060.82,MMF-USD-A,"TRS receives USD 353,061 interest on MMF-USD-A for Nov 2026 (paid on business day 2).",
 2026-12-02,9,action,Cash,,USD,353060.82,MMF-USD-A,"TRS invests USD 353,061 in MMF-USD-A.","Bank cash 453,061 is above the USD 100,000 operating minimum."
+2026-12-07,1,action,Cash,,GBP,-394857.96,MMF-GBP-A,"TRS redeems GBP 394,858 from MMF-GBP-A.","Bank cash -317,849 is below the GBP 77,009 operating minimum."
