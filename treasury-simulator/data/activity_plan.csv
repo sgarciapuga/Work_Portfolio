@@ -1,4 +1,4 @@
 plan_date,activity_date,seq,kind,category,entity_code,currency,amount,ref,description,reason
-2026-12-09,2026-12-15,1,event,Group flows,US,USD,-557681.18,F06,"US pays USD 557,681: salaries and social charges.",
-2026-12-09,2026-12-15,2,event,Group flows,US,USD,-500000.0,F20,"US pays USD 500,000: corporate tax instalments.",
-2026-12-09,2026-12-15,3,action,Cash,,USD,-1057681.18,MMF-USD-A,"TRS redeems USD 1,057,681 from MMF-USD-A.","Bank cash -957,681 is below the USD 100,000 operating minimum."
+2026-12-10,2026-12-15,1,event,Group flows,US,USD,-557681.18,F06,"US pays USD 557,681: salaries and social charges.",
+2026-12-10,2026-12-15,2,event,Group flows,US,USD,-500000.0,F20,"US pays USD 500,000: corporate tax instalments.",
+2026-12-10,2026-12-15,3,action,Cash,,USD,-1057681.18,MMF-USD-A,"TRS redeems USD 1,057,681 from MMF-USD-A.","Bank cash -957,681 is below the USD 100,000 operating minimum."
