@@ -1,6 +1,7 @@
 plan_date,activity_date,seq,kind,category,entity_code,currency,amount,ref,description,reason
-2026-12-14,2026-12-15,1,event,Group flows,US,USD,-557681.18,F06,"US pays USD 557,681: salaries and social charges.",
-2026-12-14,2026-12-15,2,event,Group flows,US,USD,-500000.0,F20,"US pays USD 500,000: corporate tax instalments.",
-2026-12-14,2026-12-15,3,action,Cash,,USD,-1057681.18,MMF-USD-A,"TRS redeems USD 1,057,681 from MMF-USD-A.","Bank cash -957,681 is below the USD 100,000 operating minimum."
-2026-12-14,2026-12-21,1,event,Group flows,EU,EUR,684404.2,F04,"EU receives EUR 684,404: fund administration fees received.",
-2026-12-14,2026-12-21,2,action,Cash,,EUR,683530.2,MMF-EUR-A,"TRS invests EUR 683,530 in MMF-EUR-A.","Bank cash 776,519 is above the EUR 92,989 operating minimum."
+2026-12-15,2026-12-21,1,event,Group flows,EU,EUR,684404.2,F04,"EU receives EUR 684,404: fund administration fees received.",
+2026-12-15,2026-12-21,2,action,Cash,,EUR,683348.2,MMF-EUR-A,"TRS invests EUR 683,348 in MMF-EUR-A.","Bank cash 776,519 is above the EUR 93,171 operating minimum."
+2026-12-15,2026-12-22,1,action,FX,US,GBP,220000.0,FXI20261222-001,"US buys GBP 220,000 from TRS against USD, forward value 31 Dec (FXI20261222-001: TRS buys USD 282,174 against GBP 220,000 at 1.2826).","US will be short GBP 220,000 on 31 Dec (its balance now plus its known flows to month end). It converts foreign currency into USD at month end and fixes the rate now."
+2026-12-15,2026-12-22,2,action,FX,CH,GBP,150000.0,FXI20261222-002,"CH buys GBP 150,000 from TRS against CHF, forward value 31 Dec (FXI20261222-002: TRS buys CHF 166,906 against GBP 150,000 at 1.1127).","CH will be short GBP 150,000 on 31 Dec (its balance now plus its known flows to month end). It converts foreign currency into CHF at month end and fixes the rate now."
+2026-12-15,2026-12-22,3,action,FX,,CHF,-166906.22,FXE20261222-003,"TRS sells CHF 166,906 forward to BKA, value 31 Dec (FXE20261222-003: USD 192,392 against CHF 166,906 at 0.8675).","Today's 1 internal deal leaves TRS long CHF 166,906 for 31 Dec. One external forward offsets the net, so TRS stays flat."
+2026-12-15,2026-12-22,4,action,FX,,GBP,370000.0,FXE20261222-004,"TRS buys GBP 370,000 forward from BKA, value 31 Dec (FXE20261222-004: GBP 370,000 against USD 474,566 at 1.2826).","Today's 2 internal deals leave TRS short GBP 370,000 for 31 Dec. One external forward offsets the net, so TRS stays flat."
