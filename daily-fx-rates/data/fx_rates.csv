@@ -712,7 +712,8 @@ date,currency,fx_to_usd,fx_quality_flag
 2026-12-12,CHF,0.85924,filled
 2026-12-13,CHF,0.85924,filled
 2026-12-14,CHF,0.86535,raw
-2026-12-15,CHF,0.86535,filled
+2026-12-15,CHF,0.86844,raw
+2026-12-16,CHF,0.86844,filled
 2025-01-01,EUR,0.96256,filled
 2025-01-02,EUR,0.9689,raw
 2025-01-03,EUR,0.97097,raw
@@ -1426,7 +1427,8 @@ date,currency,fx_to_usd,fx_quality_flag
 2026-12-12,EUR,0.92421,filled
 2026-12-13,EUR,0.92421,filled
 2026-12-14,EUR,0.92989,raw
-2026-12-15,EUR,0.92989,filled
+2026-12-15,EUR,0.93171,raw
+2026-12-16,EUR,0.93171,filled
 2025-01-01,GBP,0.79813,filled
 2025-01-02,GBP,0.80533,raw
 2025-01-03,GBP,0.80584,raw
@@ -2140,7 +2142,8 @@ date,currency,fx_to_usd,fx_quality_flag
 2026-12-12,GBP,0.77177,filled
 2026-12-13,GBP,0.77177,filled
 2026-12-14,GBP,0.77681,raw
-2026-12-15,GBP,0.77681,filled
+2026-12-15,GBP,0.7797,raw
+2026-12-16,GBP,0.7797,filled
 2025-01-01,USD,1.0,raw
 2025-01-02,USD,1.0,raw
 2025-01-03,USD,1.0,raw
@@ -2855,3 +2858,4 @@ date,currency,fx_to_usd,fx_quality_flag
 2026-12-13,USD,1.0,raw
 2026-12-14,USD,1.0,raw
 2026-12-15,USD,1.0,raw
+2026-12-16,USD,1.0,raw
