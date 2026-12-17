@@ -9,18 +9,28 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "app"))
 
 from brent_metrics import (  # noqa: E402
+    PERIOD_PRESETS,
+    currency_impact,
     filter_period,
-    monthly_average,
+    impact_breakdown,
     moving_average,
     period_csv,
     period_summary,
     preset_start,
     range_position,
-    rebased,
+    spans_years,
     to_prices,
     volatility,
 )
-from story import currency_effect, headline, period_story, plain_change  # noqa: E402
+from story import (  # noqa: E402
+    currency_effect,
+    day,
+    headline,
+    impact_story,
+    money,
+    period_story,
+    plain_change,
+)
 
 
 def _brent(rows):
@@ -120,22 +130,8 @@ def test_range_position():
     assert range_position(pd.Series({"latest": 80.0, "low": 80.0, "high": 80.0})) == 0.5
 
 
-def test_monthly_average_counts_market_days():
-    prices = _prices([80.0] * 21 + [90.0] * 2, start="2026-11-02")  # 21 days in November, 2 in December
-    months = monthly_average(prices["USD"])
-    assert [str(m) for m in months.index] == ["2026-11", "2026-12"]
-    assert months["average"].tolist() == [80.0, 90.0]
-    assert months["days"].tolist() == [21, 2]
-
-
 def test_moving_average_is_shorter_at_the_start():
     assert moving_average(pd.Series([1.0, 3.0, 5.0]), days=2).tolist() == [1.0, 2.0, 4.0]
-
-
-def test_rebased_starts_at_100():
-    out = rebased(_prices([80.0, 88.0]))
-    assert out.iloc[0].tolist() == [100.0, 100.0, 100.0]
-    assert out.iloc[1, 0] == pytest.approx(110.0)
 
 
 def test_preset_start_never_goes_before_the_data():
@@ -184,3 +180,73 @@ def test_period_story_has_a_headline_and_three_sentences():
     assert len(sentences) == 3
     assert sentences[0].startswith("It closed at €")
     assert "close to its period high" in sentences[2]
+
+
+def test_two_year_preset_is_offered_and_never_goes_before_the_data():
+    assert "2Y" in PERIOD_PRESETS
+    assert preset_start("2Y", date(2025, 1, 2), date(2026, 12, 16)) == date(2025, 1, 2)
+    assert preset_start("2Y", date(2020, 1, 2), date(2026, 12, 16)) == date(2024, 12, 16)
+
+
+def test_spans_years():
+    assert spans_years(pd.DatetimeIndex(["2025-12-30", "2026-01-02"]))
+    assert not spans_years(pd.DatetimeIndex(["2026-01-02", "2026-12-16"]))
+
+
+def test_dates_show_the_year_when_asked():
+    assert day("2025-03-30") == "30 Mar"
+    assert day("2025-03-30", year=True) == "30 Mar 2025"
+    assert day("2026-12-16", weekday=True, year=True) == "Wed 16 Dec 2026"
+
+
+def test_money_with_and_without_sign():
+    assert money(67.5, "GBP") == "£67.50"
+    assert money(3.36, "GBP", sign=True) == "+£3.36"
+    assert money(-2.1, "EUR", sign=True) == "−€2.10"
+
+
+def test_currency_impact_compares_with_the_first_days_rate():
+    # Oil flat at $80; the pound weakens from 0.75 to 0.825 per dollar.
+    impact = currency_impact(_prices([80.0, 80.0], gbp_rate=[0.75, 0.825]), "GBP")
+    assert impact["constant"].tolist() == pytest.approx([60.0, 60.0])
+    assert impact["actual"].tolist() == pytest.approx([60.0, 66.0])
+    assert impact["impact"].tolist() == pytest.approx([0.0, 6.0])
+
+
+def test_impact_breakdown_adds_up_exactly():
+    # Oil rises $80 -> $100 while the pound strengthens from 0.80 to 0.75 per dollar.
+    breakdown = impact_breakdown(_prices([80.0, 100.0], gbp_rate=[0.80, 0.75]), "GBP")
+    assert breakdown["start"] == pytest.approx(64.0)
+    assert breakdown["end"] == pytest.approx(75.0)
+    assert breakdown["oil"] == pytest.approx(16.0)  # +$20 at 0.80
+    assert breakdown["currency"] == pytest.approx(-5.0)  # $100 x (0.75 - 0.80): the stronger pound saved £5
+    assert breakdown["oil"] + breakdown["currency"] == pytest.approx(breakdown["total"])
+    assert breakdown["vs_usd"] == pytest.approx(0.80 / 0.75 - 1)  # the pound gained
+
+
+@pytest.mark.parametrize(
+    "usd,gbp_rate,phrase",
+    [
+        ([80.0, 72.0], [0.80, 0.75], "the stronger pound made the fall even better"),
+        ([80.0, 72.0], [0.75, 0.80], "the weaker pound took away part of the fall"),
+        ([80.0, 88.0], [0.80, 0.75], "the stronger pound softened the rise"),
+        ([80.0, 88.0], [0.75, 0.80], "the weaker pound made the rise worse"),
+    ],
+)
+def test_currency_effect_explains_what_the_currency_did_to_the_move(usd, gbp_rate, phrase):
+    assert phrase in currency_effect(period_summary(_prices(usd, gbp_rate=gbp_rate)), "GBP")
+
+
+def test_impact_story_for_a_stronger_pound():
+    breakdown = impact_breakdown(_prices([80.0, 100.0], gbp_rate=[0.80, 0.75]), "GBP")
+    title, line = impact_story(breakdown, "GBP", pd.Timestamp("2025-01-02"), year=True)
+    assert title == "The pound gained on the dollar since 2 Jan 2025: +6.67%"
+    assert line == "Per barrel: oil price +£16.00, currency −£5.00 (saved), total +£11.00 (£64.00 → £75.00)."
+
+
+def test_period_story_dates_carry_the_year_when_asked():
+    history = _prices([80.0 + i for i in range(40)], start="2025-12-01")
+    summary = period_summary(history)
+    title, sentences = period_story(history, history, summary, "USD", year=True)
+    assert title.endswith("since 1 Dec 2025")
+    assert "2026" in sentences[0]

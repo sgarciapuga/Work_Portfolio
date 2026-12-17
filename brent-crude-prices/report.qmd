@@ -21,7 +21,7 @@ A daily feed of the Brent crude oil price, stored and reported automatically. Th
 
 **The result:** one clean source of Brent prices, and a dashboard that shows what oil costs in dollars, pounds and euros, and how much of the move came from the exchange rate.
 
-![The Streamlit dashboard: KPI cards, a written summary, the price with its 30-day average, and Brent in USD, GBP and EUR rebased to 100.](images/dashboard.png){fig-alt="Screenshot of the Brent crude oil dashboard in USD for 2026: KPI cards for the latest price, period average, period low and high and 30-day volatility, an In brief summary, a price chart with a 30-day average, and a chart of Brent in USD, GBP and EUR rebased to 100."}
+![The Streamlit dashboard in GBP over two years: KPI cards, a written summary and the price with its 30-day average.](images/dashboard.png){fig-alt="Screenshot of the Brent crude oil dashboard in GBP from 2 January 2025 to 16 December 2026: a currency switch, quick periods with 2Y selected, KPI cards for the latest price, period average, period low and high and 30-day volatility, an In brief summary, and the start of a price chart with its 30-day average."}
 
 # Why I built it
 
@@ -102,11 +102,20 @@ The dashboard is written in Python and kept in this repository with the rest of 
 - **Currency switch:** USD, GBP or EUR. Every card, chart and sentence follows it.
 - **KPI cards:** latest price (against the previous day and since the start of the period), period average, period low and high, and 30-day volatility.
 - **In brief:** a short summary that updates itself from the numbers. In GBP or EUR it explains how much of the move came from the exchange rate.
-- **Charts:** the price with its 30-day average and the period high and low; Brent in USD, GBP and EUR rebased to 100; and the monthly average.
+- **Price chart:** the price with its 30-day average and the period high and low.
+- **Currency impact:** one chart for a UK buyer and one for a euro-area buyer (see below).
 - **Period summary:** latest, average, high and low for the three currencies, the change since the start and the currency effect.
-- **Period controls:** quick periods (1M, 3M, YTD, 1Y, All), a date picker and a CSV download of the selected period.
+- **Period controls:** quick periods (1M, 3M, YTD, 1Y, 2Y, All; 2 years by default), a date picker and a CSV download of the selected period.
 
-The **currency effect** is the part of the move in GBP or EUR that came from the exchange rate:
+## Currency impact
+
+Brent is priced in dollars, so a buyer paying in pounds or euros also carries the exchange rate. When their currency gains on the dollar, a fall in oil is even better and a rise hurts less. When it loses ground, it works the other way.
+
+Each chart shows two lines in GBP or EUR: the actual price, and a dashed line with what Brent would have cost at the exchange rate of the first day of the period (only the oil price moving). The gap between them is shaded green where the currency saved money and red where it added cost. Under the chart, the change per barrel is split into the oil price and the currency, and the two add up to the total.
+
+![Currency impact over two years: the pound and the euro gained on the dollar, so both buyers paid less than the dollar price alone shows.](images/currency_impact.png){fig-alt="Two charts from the dashboard. For a UK buyer, the actual price in GBP sits mostly below the price at the 2 January 2025 exchange rate, shaded green: the pound gained 2.76% on the dollar and saved 1.87 pounds a barrel. For a euro-area buyer, the euro gained 3.71% and saved 2.99 euros a barrel."}
+
+The **currency effect** in the period summary shows the same thing in %:
 
 > Currency effect = (1 + change in GBP) / (1 + change in USD) − 1
 
@@ -196,37 +205,44 @@ latest.index.name = 'Date'
 display(latest.style.format({'USD': '${:.2f}', 'GBP': '£{:.2f}', 'EUR': '€{:.2f}'}))
 ```
 
-This year in the three currencies, each rebased to 100 on the first market day. The gap between the lines is the currency effect:
+The currency impact for a UK buyer over the whole history: the actual price in GBP against the price at the exchange rate of the first day. Green is where the pound saved money, red where it added cost:
 
 ```{python}
-# Same colour per currency as the Streamlit dashboard.
-colors = {'USD': '#00b894', 'GBP': '#257de0', 'EUR': '#f47230'}
-this_year = prices.loc[str(prices.index.max().year)]
-indexed = this_year / this_year.iloc[0] * 100
+# Same colours as the Streamlit dashboard.
+gbp_rate = prices['GBP'] / prices['USD']
+constant = prices['USD'] * gbp_rate.iloc[0]
+actual = prices['GBP']
+start = prices.index[0]
+first_rate = f'{start.day} {start:%b %Y}'
 
-fig, ax = plt.subplots(figsize=(10, 3.6))
-for cur, color in colors.items():
-    ax.plot(indexed.index, indexed[cur], color=color, linewidth=1.8)
-# End labels instead of a legend, pushed apart if they are too close.
-ends = indexed.iloc[-1].sort_values(ascending=False)
-gap = (indexed.max().max() - indexed.min().min()) * 0.06
-positions = []
-for value in ends:
-    positions.append(min(value, positions[-1] - gap) if positions else value)
-for (cur, value), y in zip(ends.items(), positions):
-    ax.annotate(f'{cur} {value:.1f}', xy=(indexed.index[-1], y), xytext=(6, 0), textcoords='offset points',
-                va='center', fontsize=9, color='#1F3A4D')
-ax.axhline(100, color='#9AA0A6', linewidth=1)
-ax.set_title(f'Brent this year, rebased to 100 on {this_year.index[0].day} {this_year.index[0]:%b}', fontsize=10, color='#1F3A4D', loc='left')
+fig, ax = plt.subplots(figsize=(10, 3.8))
+ax.fill_between(prices.index, constant, actual, where=actual <= constant, interpolate=True,
+                color='#1E8E3E', alpha=0.22, linewidth=0, label='Pound saved money')
+ax.fill_between(prices.index, constant, actual, where=actual > constant, interpolate=True,
+                color='#D93025', alpha=0.20, linewidth=0, label='Pound added cost')
+ax.plot(prices.index, constant, color='#9AA0A6', linewidth=1.2, linestyle='--', label=f'At the {first_rate} exchange rate')
+ax.plot(prices.index, actual, color='#257de0', linewidth=1.6, label='Actual price in GBP')
+
+def pounds(value):
+    return ('+' if value >= 0 else '−') + f'£{abs(value):.2f}'
+
+oil = constant.iloc[-1] - actual.iloc[0]
+currency = actual.iloc[-1] - constant.iloc[-1]
+ax.set_title(
+    f'Brent for a UK buyer since {first_rate}: oil price {pounds(oil)}, currency {pounds(currency)}, '
+    f'total {pounds(actual.iloc[-1] - actual.iloc[0])} a barrel',
+    fontsize=10, color='#1F3A4D', loc='left',
+)
+ax.yaxis.set_major_formatter(plt.matplotlib.ticker.StrMethodFormatter('£{x:,.0f}'))
+ax.legend(loc='upper left', fontsize=8, frameon=False, ncols=2)
 ax.grid(axis='y', color='#E3E8EC', linewidth=0.8)
 ax.tick_params(colors='#5B6770', labelsize=8)
 for side in ['top', 'right']:
     ax.spines[side].set_visible(False)
 for side in ['left', 'bottom']:
     ax.spines[side].set_color('#C9D1D7')
-ax.xaxis.set_major_formatter(plt.matplotlib.dates.DateFormatter('%b'))
+ax.xaxis.set_major_formatter(plt.matplotlib.dates.DateFormatter('%b %Y'))
 ax.margins(x=0)
-fig.subplots_adjust(right=0.88)
 plt.show()
 ```
 

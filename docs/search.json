@@ -599,7 +599,7 @@
     "href": "brent-crude-prices/report.html",
     "title": "Brent Crude Prices — Project Report",
     "section": "",
-    "text": "A daily feed of the Brent crude oil price, stored and reported automatically. The loader in src/brent_prices.py gets the Brent front-month future from Yahoo Finance and saves it to a CSV backup and a Neon PostgreSQL table. A Streamlit dashboard reads the table and shows the price in USD, or in GBP or EUR with the rates from my Daily FX Rates project.\nThe result: one clean source of Brent prices, and a dashboard that shows what oil costs in dollars, pounds and euros, and how much of the move came from the exchange rate.\n\n\n\nThe Streamlit dashboard: KPI cards, a written summary, the price with its 30-day average, and Brent in USD, GBP and EUR rebased to 100."
+    "text": "A daily feed of the Brent crude oil price, stored and reported automatically. The loader in src/brent_prices.py gets the Brent front-month future from Yahoo Finance and saves it to a CSV backup and a Neon PostgreSQL table. A Streamlit dashboard reads the table and shows the price in USD, or in GBP or EUR with the rates from my Daily FX Rates project.\nThe result: one clean source of Brent prices, and a dashboard that shows what oil costs in dollars, pounds and euros, and how much of the move came from the exchange rate.\n\n\n\nThe Streamlit dashboard in GBP over two years: KPI cards, a written summary and the price with its 30-day average."
   },
   {
     "objectID": "brent-crude-prices/report.html#about-the-gaps-when-the-contract-changes",
@@ -607,5 +607,12 @@
     "title": "Brent Crude Prices — Project Report",
     "section": "About the gaps when the contract changes",
     "text": "About the gaps when the contract changes\nBZ=F always shows the contract closest to expiry (the front month). When it expires, around the end of each month, the series moves to the next contract. The two contracts do not trade at the same price, so the daily change on that day includes the gap between them.\nIn 2026 the gaps were large. On 30 November the expiring contract closed at $95.66 and the next one at $90.44, a gap of about 5.5%. On 1 December the series showed a fall of 0.9%, while the new contract itself rose 4.8% that day.\nWhat this means for the dashboard:\n\nCorrect: the price on every day, the high and low, the average, the change over a month or a year, and the GBP and EUR prices. They all use real prices.\nAffected: the change against the previous day on a roll day, and a little the 30-day volatility. The dashboard explains this in a note next to the chart."
+  },
+  {
+    "objectID": "brent-crude-prices/report.html#currency-impact",
+    "href": "brent-crude-prices/report.html#currency-impact",
+    "title": "Brent Crude Prices — Project Report",
+    "section": "Currency impact",
+    "text": "Currency impact\nBrent is priced in dollars, so a buyer paying in pounds or euros also carries the exchange rate. When their currency gains on the dollar, a fall in oil is even better and a rise hurts less. When it loses ground, it works the other way.\nEach chart shows two lines in GBP or EUR: the actual price, and a dashed line with what Brent would have cost at the exchange rate of the first day of the period (only the oil price moving). The gap between them is shaded green where the currency saved money and red where it added cost. Under the chart, the change per barrel is split into the oil price and the currency, and the two add up to the total.\n\n\n\nCurrency impact over two years: the pound and the euro gained on the dollar, so both buyers paid less than the dollar price alone shows.\n\n\nThe currency effect in the period summary shows the same thing in %:\n\nCurrency effect = (1 + change in GBP) / (1 + change in USD) − 1\n\nIt is positive when the pound or euro lost ground against the dollar, so oil cost more in that currency than the dollar price alone shows."
   }
 ]

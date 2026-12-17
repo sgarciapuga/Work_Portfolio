@@ -13,6 +13,9 @@ Definitions:
 - The currency effect is the part of the move in GBP or EUR that came from the
   exchange rate: (1 + change in GBP) / (1 + change in USD) - 1. Positive when
   the currency weakened against the dollar (oil cost more in that currency).
+- The currency impact compares the actual price in GBP or EUR with the price at
+  the exchange rate of the period's first day (only the oil price moving). The
+  gap, per barrel, is what the currency added (positive) or saved (negative).
 """
 
 import numpy as np
@@ -24,7 +27,7 @@ SYMBOLS = {"USD": "$", "GBP": "£", "EUR": "€"}
 MOVING_AVERAGE_DAYS = 30
 VOLATILITY_DAYS = 30
 TRADING_DAYS_PER_YEAR = 252
-PERIOD_PRESETS = ["1M", "3M", "YTD", "1Y", "All"]
+PERIOD_PRESETS = ["1M", "3M", "YTD", "1Y", "2Y", "All"]
 
 
 def to_prices(brent, fx):
@@ -68,6 +71,7 @@ def preset_start(preset, first_day, last_day):
         "3M": last - pd.DateOffset(months=3),
         "YTD": pd.Timestamp(last.year, 1, 1),
         "1Y": last - pd.DateOffset(years=1),
+        "2Y": last - pd.DateOffset(years=2),
         "All": pd.Timestamp(first_day),
     }
     return max(starts[preset].date(), first_day)
@@ -135,16 +139,37 @@ def range_position(row):
     return (row["latest"] - row["low"]) / span if span else 0.5
 
 
-def monthly_average(series):
-    """Average price per calendar month in ``series``, and the market days in each month."""
-    grouped = series.groupby(series.index.to_period("M"))
-    return pd.DataFrame({"average": grouped.mean(), "days": grouped.size()})
+def currency_impact(prices, cur):
+    """Brent in ``cur`` (GBP or EUR) day by day, at the actual exchange rate and at
+    the rate of the period's first day.
+
+    Columns: ``actual``, ``constant`` (only the oil price moving) and ``impact``
+    (actual - constant: what the currency added per barrel, negative when it saved).
+    """
+    rate = prices[cur] / prices["USD"]  # units of cur per USD
+    constant = prices["USD"] * rate.iloc[0]
+    return pd.DataFrame({"actual": prices[cur], "constant": constant, "impact": prices[cur] - constant})
 
 
-def rebased(prices, columns=CURRENCIES):
-    """Prices indexed to 100 on the first day of the period."""
-    selected = prices[list(columns)]
-    return selected / selected.iloc[0] * 100
+def impact_breakdown(prices, cur):
+    """The change per barrel in ``cur`` over the period, split into the oil price
+    and the currency, plus how the currency moved against the dollar.
+
+    oil + currency = total exactly: the oil move is priced at the first day's rate,
+    the currency move at the last day's oil price.
+    """
+    impact = currency_impact(prices, cur)
+    start, end = impact["actual"].iloc[0], impact["actual"].iloc[-1]
+    rate = prices[cur] / prices["USD"]
+    return {
+        "start": start,
+        "end": end,
+        "total": end - start,
+        "oil": impact["constant"].iloc[-1] - start,
+        "currency": impact["impact"].iloc[-1],
+        # How the currency did against the dollar: positive when it gained (USD/cur fell).
+        "vs_usd": rate.iloc[0] / rate.iloc[-1] - 1,
+    }
 
 
 def period_csv(prices):
@@ -155,19 +180,6 @@ def period_csv(prices):
     return out.to_csv(index=False)
 
 
-def label_positions(values, min_gap):
-    """Label heights for end labels: as close to ``values`` (sorted high to low) as
-    possible, at least ``min_gap`` apart, with clusters centred on their points."""
-    groups = []  # each group: [values in it, top position]
-    for value in values:
-        groups.append([[value], value])
-        # Merge with the group above while they overlap, then re-centre the merged group.
-        while len(groups) > 1:
-            (upper, upper_top), (lower, lower_top) = groups[-2], groups[-1]
-            upper_bottom = upper_top - (len(upper) - 1) * min_gap
-            if upper_bottom - lower_top >= min_gap:
-                break
-            members = upper + lower
-            centre = sum(members) / len(members)
-            groups[-2:] = [[members, centre + (len(members) - 1) * min_gap / 2]]
-    return [top - i * min_gap for members, top in groups for i in range(len(members))]
+def spans_years(index):
+    """True when the dates run over more than one calendar year (then dates show the year)."""
+    return index[0].year != index[-1].year

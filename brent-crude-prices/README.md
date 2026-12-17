@@ -62,9 +62,11 @@ It needs `DATABASE_URL` in the root `.env` (or the environment).
 - **Currency switch:** USD, GBP or EUR. Every card, chart and sentence follows it.
 - **KPI cards:** latest price (vs previous day and since the start of the period), period average, period low and high, and 30-day volatility (annualised).
 - **In brief:** a short summary written from the same figures, including the currency effect.
-- **Charts:** the price with its 30-day average and period high and low; Brent in USD, GBP and EUR rebased to 100 (the gap between the lines is the currency effect); the monthly average.
+- **Price chart:** the price with its 30-day average and period high and low (dates show the year when the period runs over more than one year).
+- **Currency impact:** for a UK buyer (GBP) and a euro-area buyer (EUR), the actual price against the price at the exchange rate of the period's first day. The gap is shaded green where the currency saved money and red where it added cost, and the change per barrel is split into oil price and currency.
 - **Period summary:** latest, average, high and low for the three currencies, the change since the start and the currency effect.
-- **Period controls:** quick periods (1M, 3M, YTD, 1Y, All), a date picker and a CSV download.
+- **Period controls:** quick periods (1M, 3M, YTD, 1Y, 2Y, All; 2 years by default), a date picker and a CSV download.
+- **Info icons (ⓘ):** explain a card or chart on hover.
 
 The **currency effect** is the part of the move in GBP or EUR that came from the exchange rate: `(1 + change in GBP) / (1 + change in USD) - 1`. It is positive when the pound or euro weakened against the dollar, so oil cost more in that currency.
 
@@ -84,4 +86,4 @@ python -m pytest -q brent-crude-prices/tests
 ```
 
 - [tests/test_brent_prices.py](tests/test_brent_prices.py): reading Yahoo's answer (dates in New York time, today's session left out), the price checks, the merge with the CSV and the retries.
-- [tests/test_brent_metrics.py](tests/test_brent_metrics.py): the currency conversion, KPIs, currency effect, volatility, monthly averages and the "In brief" wording.
+- [tests/test_brent_metrics.py](tests/test_brent_metrics.py): the currency conversion, KPIs, currency effect and currency impact, volatility, and the wording of "In brief" and the currency impact.

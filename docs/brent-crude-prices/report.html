@@ -219,7 +219,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul class="collapse">
   <li><a href="#about-the-gaps-when-the-contract-changes" id="toc-about-the-gaps-when-the-contract-changes" class="nav-link" data-scroll-target="#about-the-gaps-when-the-contract-changes">About the gaps when the contract changes</a></li>
   </ul></li>
-  <li><a href="#the-streamlit-dashboard" id="toc-the-streamlit-dashboard" class="nav-link" data-scroll-target="#the-streamlit-dashboard">The Streamlit dashboard</a></li>
+  <li><a href="#the-streamlit-dashboard" id="toc-the-streamlit-dashboard" class="nav-link" data-scroll-target="#the-streamlit-dashboard">The Streamlit dashboard</a>
+  <ul class="collapse">
+  <li><a href="#currency-impact" id="toc-currency-impact" class="nav-link" data-scroll-target="#currency-impact">Currency impact</a></li>
+  </ul></li>
   <li><a href="#how-i-worked-with-ai" id="toc-how-i-worked-with-ai" class="nav-link" data-scroll-target="#how-i-worked-with-ai">How I worked with AI</a></li>
   <li><a href="#run-it-locally" id="toc-run-it-locally" class="nav-link" data-scroll-target="#run-it-locally">Run it locally</a></li>
   <li><a href="#outputs" id="toc-outputs" class="nav-link" data-scroll-target="#outputs">Outputs</a></li>
@@ -269,8 +272,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p><strong>The result:</strong> one clean source of Brent prices, and a dashboard that shows what oil costs in dollars, pounds and euros, and how much of the move came from the exchange rate.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/dashboard.png" class="img-fluid figure-img" alt="Screenshot of the Brent crude oil dashboard in USD for 2026: KPI cards for the latest price, period average, period low and high and 30-day volatility, an In brief summary, a price chart with a 30-day average, and a chart of Brent in USD, GBP and EUR rebased to 100."></p>
-<figcaption>The Streamlit dashboard: KPI cards, a written summary, the price with its 30-day average, and Brent in USD, GBP and EUR rebased to 100.</figcaption>
+<p><img src="images/dashboard.png" class="img-fluid figure-img" alt="Screenshot of the Brent crude oil dashboard in GBP from 2 January 2025 to 16 December 2026: a currency switch, quick periods with 2Y selected, KPI cards for the latest price, period average, period low and high and 30-day volatility, an In brief summary, and the start of a price chart with its 30-day average."></p>
+<figcaption>The Streamlit dashboard in GBP over two years: KPI cards, a written summary and the price with its 30-day average.</figcaption>
 </figure>
 </div>
 </section>
@@ -415,15 +418,27 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><strong>Currency switch:</strong> USD, GBP or EUR. Every card, chart and sentence follows it.</li>
 <li><strong>KPI cards:</strong> latest price (against the previous day and since the start of the period), period average, period low and high, and 30-day volatility.</li>
 <li><strong>In brief:</strong> a short summary that updates itself from the numbers. In GBP or EUR it explains how much of the move came from the exchange rate.</li>
-<li><strong>Charts:</strong> the price with its 30-day average and the period high and low; Brent in USD, GBP and EUR rebased to 100; and the monthly average.</li>
+<li><strong>Price chart:</strong> the price with its 30-day average and the period high and low.</li>
+<li><strong>Currency impact:</strong> one chart for a UK buyer and one for a euro-area buyer (see below).</li>
 <li><strong>Period summary:</strong> latest, average, high and low for the three currencies, the change since the start and the currency effect.</li>
-<li><strong>Period controls:</strong> quick periods (1M, 3M, YTD, 1Y, All), a date picker and a CSV download of the selected period.</li>
+<li><strong>Period controls:</strong> quick periods (1M, 3M, YTD, 1Y, 2Y, All; 2 years by default), a date picker and a CSV download of the selected period.</li>
 </ul>
-<p>The <strong>currency effect</strong> is the part of the move in GBP or EUR that came from the exchange rate:</p>
+<section id="currency-impact" class="level2">
+<h2 class="anchored" data-anchor-id="currency-impact">Currency impact</h2>
+<p>Brent is priced in dollars, so a buyer paying in pounds or euros also carries the exchange rate. When their currency gains on the dollar, a fall in oil is even better and a rise hurts less. When it loses ground, it works the other way.</p>
+<p>Each chart shows two lines in GBP or EUR: the actual price, and a dashed line with what Brent would have cost at the exchange rate of the first day of the period (only the oil price moving). The gap between them is shaded green where the currency saved money and red where it added cost. Under the chart, the change per barrel is split into the oil price and the currency, and the two add up to the total.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/currency_impact.png" class="img-fluid figure-img" alt="Two charts from the dashboard. For a UK buyer, the actual price in GBP sits mostly below the price at the 2 January 2025 exchange rate, shaded green: the pound gained 2.76% on the dollar and saved 1.87 pounds a barrel. For a euro-area buyer, the euro gained 3.71% and saved 2.99 euros a barrel."></p>
+<figcaption>Currency impact over two years: the pound and the euro gained on the dollar, so both buyers paid less than the dollar price alone shows.</figcaption>
+</figure>
+</div>
+<p>The <strong>currency effect</strong> in the period summary shows the same thing in %:</p>
 <blockquote class="blockquote">
 <p>Currency effect = (1 + change in GBP) / (1 + change in USD) − 1</p>
 </blockquote>
 <p>It is positive when the pound or euro lost ground against the dollar, so oil cost more in that currency than the dollar price alone shows.</p>
+</section>
 </section>
 <section id="how-i-worked-with-ai" class="level1">
 <h1>How I worked with AI</h1>
@@ -467,7 +482,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="example" class="level1">
 <h1>Example</h1>
 <p>Brent in USD, and in GBP and EUR with the same day’s FX rate. The latest market days:</p>
-<div id="5e329201" class="cell" data-execution_count="1">
+<div id="40310207" class="cell" data-execution_count="1">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
@@ -502,13 +517,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <style type="text/css">
 </style>
 
-<table id="T_4d9f7" class="caption-top table table-sm table-striped small">
+<table id="T_b0e79" class="caption-top table table-sm table-striped small">
 <thead>
 <tr class="header">
 <th class="blank level0" data-quarto-table-cell-role="th">&nbsp;</th>
-<th id="T_4d9f7_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">USD</th>
-<th id="T_4d9f7_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">GBP</th>
-<th id="T_4d9f7_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">EUR</th>
+<th id="T_b0e79_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">USD</th>
+<th id="T_b0e79_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">GBP</th>
+<th id="T_b0e79_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">EUR</th>
 </tr>
 <tr class="even">
 <th class="index_name level0" data-quarto-table-cell-role="th">Date</th>
@@ -519,86 +534,93 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </thead>
 <tbody>
 <tr class="odd">
-<th id="T_4d9f7_level0_row0" class="row_heading level0 row0" data-quarto-table-cell-role="th">Tue 08 Dec 2026</th>
-<td id="T_4d9f7_row0_col0" class="data row0 col0">$90.75</td>
-<td id="T_4d9f7_row0_col1" class="data row0 col1">£69.86</td>
-<td id="T_4d9f7_row0_col2" class="data row0 col2">€83.67</td>
+<th id="T_b0e79_level0_row0" class="row_heading level0 row0" data-quarto-table-cell-role="th">Tue 08 Dec 2026</th>
+<td id="T_b0e79_row0_col0" class="data row0 col0">$90.75</td>
+<td id="T_b0e79_row0_col1" class="data row0 col1">£69.86</td>
+<td id="T_b0e79_row0_col2" class="data row0 col2">€83.67</td>
 </tr>
 <tr class="even">
-<th id="T_4d9f7_level0_row1" class="row_heading level0 row1" data-quarto-table-cell-role="th">Wed 09 Dec 2026</th>
-<td id="T_4d9f7_row1_col0" class="data row1 col0">$89.70</td>
-<td id="T_4d9f7_row1_col1" class="data row1 col1">£68.75</td>
-<td id="T_4d9f7_row1_col2" class="data row1 col2">€82.45</td>
+<th id="T_b0e79_level0_row1" class="row_heading level0 row1" data-quarto-table-cell-role="th">Wed 09 Dec 2026</th>
+<td id="T_b0e79_row1_col0" class="data row1 col0">$89.70</td>
+<td id="T_b0e79_row1_col1" class="data row1 col1">£68.75</td>
+<td id="T_b0e79_row1_col2" class="data row1 col2">€82.45</td>
 </tr>
 <tr class="odd">
-<th id="T_4d9f7_level0_row2" class="row_heading level0 row2" data-quarto-table-cell-role="th">Thu 10 Dec 2026</th>
-<td id="T_4d9f7_row2_col0" class="data row2 col0">$90.18</td>
-<td id="T_4d9f7_row2_col1" class="data row2 col1">£69.30</td>
-<td id="T_4d9f7_row2_col2" class="data row2 col2">€83.08</td>
+<th id="T_b0e79_level0_row2" class="row_heading level0 row2" data-quarto-table-cell-role="th">Thu 10 Dec 2026</th>
+<td id="T_b0e79_row2_col0" class="data row2 col0">$90.18</td>
+<td id="T_b0e79_row2_col1" class="data row2 col1">£69.30</td>
+<td id="T_b0e79_row2_col2" class="data row2 col2">€83.08</td>
 </tr>
 <tr class="even">
-<th id="T_4d9f7_level0_row3" class="row_heading level0 row3" data-quarto-table-cell-role="th">Fri 11 Dec 2026</th>
-<td id="T_4d9f7_row3_col0" class="data row3 col0">$84.77</td>
-<td id="T_4d9f7_row3_col1" class="data row3 col1">£65.42</td>
-<td id="T_4d9f7_row3_col2" class="data row3 col2">€78.35</td>
+<th id="T_b0e79_level0_row3" class="row_heading level0 row3" data-quarto-table-cell-role="th">Fri 11 Dec 2026</th>
+<td id="T_b0e79_row3_col0" class="data row3 col0">$84.77</td>
+<td id="T_b0e79_row3_col1" class="data row3 col1">£65.42</td>
+<td id="T_b0e79_row3_col2" class="data row3 col2">€78.35</td>
 </tr>
 <tr class="odd">
-<th id="T_4d9f7_level0_row4" class="row_heading level0 row4" data-quarto-table-cell-role="th">Mon 14 Dec 2026</th>
-<td id="T_4d9f7_row4_col0" class="data row4 col0">$84.78</td>
-<td id="T_4d9f7_row4_col1" class="data row4 col1">£65.86</td>
-<td id="T_4d9f7_row4_col2" class="data row4 col2">€78.84</td>
+<th id="T_b0e79_level0_row4" class="row_heading level0 row4" data-quarto-table-cell-role="th">Mon 14 Dec 2026</th>
+<td id="T_b0e79_row4_col0" class="data row4 col0">$84.78</td>
+<td id="T_b0e79_row4_col1" class="data row4 col1">£65.86</td>
+<td id="T_b0e79_row4_col2" class="data row4 col2">€78.84</td>
 </tr>
 <tr class="even">
-<th id="T_4d9f7_level0_row5" class="row_heading level0 row5" data-quarto-table-cell-role="th">Tue 15 Dec 2026</th>
-<td id="T_4d9f7_row5_col0" class="data row5 col0">$83.17</td>
-<td id="T_4d9f7_row5_col1" class="data row5 col1">£64.85</td>
-<td id="T_4d9f7_row5_col2" class="data row5 col2">€77.49</td>
+<th id="T_b0e79_level0_row5" class="row_heading level0 row5" data-quarto-table-cell-role="th">Tue 15 Dec 2026</th>
+<td id="T_b0e79_row5_col0" class="data row5 col0">$83.17</td>
+<td id="T_b0e79_row5_col1" class="data row5 col1">£64.85</td>
+<td id="T_b0e79_row5_col2" class="data row5 col2">€77.49</td>
 </tr>
 <tr class="odd">
-<th id="T_4d9f7_level0_row6" class="row_heading level0 row6" data-quarto-table-cell-role="th">Wed 16 Dec 2026</th>
-<td id="T_4d9f7_row6_col0" class="data row6 col0">$86.18</td>
-<td id="T_4d9f7_row6_col1" class="data row6 col1">£67.54</td>
-<td id="T_4d9f7_row6_col2" class="data row6 col2">€80.51</td>
+<th id="T_b0e79_level0_row6" class="row_heading level0 row6" data-quarto-table-cell-role="th">Wed 16 Dec 2026</th>
+<td id="T_b0e79_row6_col0" class="data row6 col0">$86.18</td>
+<td id="T_b0e79_row6_col1" class="data row6 col1">£67.54</td>
+<td id="T_b0e79_row6_col2" class="data row6 col2">€80.51</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<p>This year in the three currencies, each rebased to 100 on the first market day. The gap between the lines is the currency effect:</p>
-<div id="05b573eb" class="cell" data-execution_count="2">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Same colour per currency as the Streamlit dashboard.</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>colors <span class="op">=</span> {<span class="st">'USD'</span>: <span class="st">'#00b894'</span>, <span class="st">'GBP'</span>: <span class="st">'#257de0'</span>, <span class="st">'EUR'</span>: <span class="st">'#f47230'</span>}</span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>this_year <span class="op">=</span> prices.loc[<span class="bu">str</span>(prices.index.<span class="bu">max</span>().year)]</span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>indexed <span class="op">=</span> this_year <span class="op">/</span> this_year.iloc[<span class="dv">0</span>] <span class="op">*</span> <span class="dv">100</span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="fl">3.6</span>))</span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> cur, color <span class="kw">in</span> colors.items():</span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    ax.plot(indexed.index, indexed[cur], color<span class="op">=</span>color, linewidth<span class="op">=</span><span class="fl">1.8</span>)</span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="co"># End labels instead of a legend, pushed apart if they are too close.</span></span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>ends <span class="op">=</span> indexed.iloc[<span class="op">-</span><span class="dv">1</span>].sort_values(ascending<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>gap <span class="op">=</span> (indexed.<span class="bu">max</span>().<span class="bu">max</span>() <span class="op">-</span> indexed.<span class="bu">min</span>().<span class="bu">min</span>()) <span class="op">*</span> <span class="fl">0.06</span></span>
-<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>positions <span class="op">=</span> []</span>
-<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> value <span class="kw">in</span> ends:</span>
-<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    positions.append(<span class="bu">min</span>(value, positions[<span class="op">-</span><span class="dv">1</span>] <span class="op">-</span> gap) <span class="cf">if</span> positions <span class="cf">else</span> value)</span>
-<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (cur, value), y <span class="kw">in</span> <span class="bu">zip</span>(ends.items(), positions):</span>
-<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>    ax.annotate(<span class="ss">f'</span><span class="sc">{</span>cur<span class="sc">}</span><span class="ss"> </span><span class="sc">{</span>value<span class="sc">:.1f}</span><span class="ss">'</span>, xy<span class="op">=</span>(indexed.index[<span class="op">-</span><span class="dv">1</span>], y), xytext<span class="op">=</span>(<span class="dv">6</span>, <span class="dv">0</span>), textcoords<span class="op">=</span><span class="st">'offset points'</span>,</span>
-<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>                va<span class="op">=</span><span class="st">'center'</span>, fontsize<span class="op">=</span><span class="dv">9</span>, color<span class="op">=</span><span class="st">'#1F3A4D'</span>)</span>
-<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>ax.axhline(<span class="dv">100</span>, color<span class="op">=</span><span class="st">'#9AA0A6'</span>, linewidth<span class="op">=</span><span class="dv">1</span>)</span>
-<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="ss">f'Brent this year, rebased to 100 on </span><span class="sc">{</span>this_year<span class="sc">.</span>index[<span class="dv">0</span>]<span class="sc">.</span>day<span class="sc">}</span><span class="ss"> </span><span class="sc">{</span>this_year<span class="sc">.</span>index[<span class="dv">0</span>]<span class="sc">:</span><span class="op">%</span>b<span class="sc">}</span><span class="ss">'</span>, fontsize<span class="op">=</span><span class="dv">10</span>, color<span class="op">=</span><span class="st">'#1F3A4D'</span>, loc<span class="op">=</span><span class="st">'left'</span>)</span>
-<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>ax.grid(axis<span class="op">=</span><span class="st">'y'</span>, color<span class="op">=</span><span class="st">'#E3E8EC'</span>, linewidth<span class="op">=</span><span class="fl">0.8</span>)</span>
-<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>ax.tick_params(colors<span class="op">=</span><span class="st">'#5B6770'</span>, labelsize<span class="op">=</span><span class="dv">8</span>)</span>
-<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> side <span class="kw">in</span> [<span class="st">'top'</span>, <span class="st">'right'</span>]:</span>
-<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>    ax.spines[side].set_visible(<span class="va">False</span>)</span>
-<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> side <span class="kw">in</span> [<span class="st">'left'</span>, <span class="st">'bottom'</span>]:</span>
-<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>    ax.spines[side].set_color(<span class="st">'#C9D1D7'</span>)</span>
-<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>ax.xaxis.set_major_formatter(plt.matplotlib.dates.DateFormatter(<span class="st">'%b'</span>))</span>
-<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>ax.margins(x<span class="op">=</span><span class="dv">0</span>)</span>
-<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>fig.subplots_adjust(right<span class="op">=</span><span class="fl">0.88</span>)</span>
-<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The currency impact for a UK buyer over the whole history: the actual price in GBP against the price at the exchange rate of the first day. Green is where the pound saved money, red where it added cost:</p>
+<div id="747230ec" class="cell" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Same colours as the Streamlit dashboard.</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>gbp_rate <span class="op">=</span> prices[<span class="st">'GBP'</span>] <span class="op">/</span> prices[<span class="st">'USD'</span>]</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>constant <span class="op">=</span> prices[<span class="st">'USD'</span>] <span class="op">*</span> gbp_rate.iloc[<span class="dv">0</span>]</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>actual <span class="op">=</span> prices[<span class="st">'GBP'</span>]</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>start <span class="op">=</span> prices.index[<span class="dv">0</span>]</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>first_rate <span class="op">=</span> <span class="ss">f'</span><span class="sc">{</span>start<span class="sc">.</span>day<span class="sc">}</span><span class="ss"> </span><span class="sc">{</span>start<span class="sc">:</span><span class="op">%</span>b <span class="op">%</span>Y<span class="sc">}</span><span class="ss">'</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="fl">3.8</span>))</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>ax.fill_between(prices.index, constant, actual, where<span class="op">=</span>actual <span class="op">&lt;=</span> constant, interpolate<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>                color<span class="op">=</span><span class="st">'#1E8E3E'</span>, alpha<span class="op">=</span><span class="fl">0.22</span>, linewidth<span class="op">=</span><span class="dv">0</span>, label<span class="op">=</span><span class="st">'Pound saved money'</span>)</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>ax.fill_between(prices.index, constant, actual, where<span class="op">=</span>actual <span class="op">&gt;</span> constant, interpolate<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>                color<span class="op">=</span><span class="st">'#D93025'</span>, alpha<span class="op">=</span><span class="fl">0.20</span>, linewidth<span class="op">=</span><span class="dv">0</span>, label<span class="op">=</span><span class="st">'Pound added cost'</span>)</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>ax.plot(prices.index, constant, color<span class="op">=</span><span class="st">'#9AA0A6'</span>, linewidth<span class="op">=</span><span class="fl">1.2</span>, linestyle<span class="op">=</span><span class="st">'--'</span>, label<span class="op">=</span><span class="ss">f'At the </span><span class="sc">{</span>first_rate<span class="sc">}</span><span class="ss"> exchange rate'</span>)</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>ax.plot(prices.index, actual, color<span class="op">=</span><span class="st">'#257de0'</span>, linewidth<span class="op">=</span><span class="fl">1.6</span>, label<span class="op">=</span><span class="st">'Actual price in GBP'</span>)</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> pounds(value):</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (<span class="st">'+'</span> <span class="cf">if</span> value <span class="op">&gt;=</span> <span class="dv">0</span> <span class="cf">else</span> <span class="st">'−'</span>) <span class="op">+</span> <span class="ss">f'£</span><span class="sc">{</span><span class="bu">abs</span>(value)<span class="sc">:.2f}</span><span class="ss">'</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>oil <span class="op">=</span> constant.iloc[<span class="op">-</span><span class="dv">1</span>] <span class="op">-</span> actual.iloc[<span class="dv">0</span>]</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>currency <span class="op">=</span> actual.iloc[<span class="op">-</span><span class="dv">1</span>] <span class="op">-</span> constant.iloc[<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>ax.set_title(</span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f'Brent for a UK buyer since </span><span class="sc">{</span>first_rate<span class="sc">}</span><span class="ss">: oil price </span><span class="sc">{</span>pounds(oil)<span class="sc">}</span><span class="ss">, currency </span><span class="sc">{</span>pounds(currency)<span class="sc">}</span><span class="ss">, '</span></span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f'total </span><span class="sc">{</span>pounds(actual.iloc[<span class="op">-</span><span class="dv">1</span>] <span class="op">-</span> actual.iloc[<span class="dv">0</span>])<span class="sc">}</span><span class="ss"> a barrel'</span>,</span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>    fontsize<span class="op">=</span><span class="dv">10</span>, color<span class="op">=</span><span class="st">'#1F3A4D'</span>, loc<span class="op">=</span><span class="st">'left'</span>,</span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>ax.yaxis.set_major_formatter(plt.matplotlib.ticker.StrMethodFormatter(<span class="st">'£</span><span class="sc">{x:,.0f}</span><span class="st">'</span>))</span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>ax.legend(loc<span class="op">=</span><span class="st">'upper left'</span>, fontsize<span class="op">=</span><span class="dv">8</span>, frameon<span class="op">=</span><span class="va">False</span>, ncols<span class="op">=</span><span class="dv">2</span>)</span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>ax.grid(axis<span class="op">=</span><span class="st">'y'</span>, color<span class="op">=</span><span class="st">'#E3E8EC'</span>, linewidth<span class="op">=</span><span class="fl">0.8</span>)</span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>ax.tick_params(colors<span class="op">=</span><span class="st">'#5B6770'</span>, labelsize<span class="op">=</span><span class="dv">8</span>)</span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> side <span class="kw">in</span> [<span class="st">'top'</span>, <span class="st">'right'</span>]:</span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>    ax.spines[side].set_visible(<span class="va">False</span>)</span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> side <span class="kw">in</span> [<span class="st">'left'</span>, <span class="st">'bottom'</span>]:</span>
+<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>    ax.spines[side].set_color(<span class="st">'#C9D1D7'</span>)</span>
+<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a>ax.xaxis.set_major_formatter(plt.matplotlib.dates.DateFormatter(<span class="st">'%b %Y'</span>))</span>
+<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a>ax.margins(x<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="report_files/figure-html/cell-3-output-1.png" width="844" height="324" class="figure-img"></p>
+<p><img src="report_files/figure-html/cell-3-output-1.png" width="792" height="339" class="figure-img"></p>
 </figure>
 </div>
 </div>
