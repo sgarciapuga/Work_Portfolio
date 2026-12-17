@@ -1,6 +1,8 @@
 """Written summaries of the selected period, in the selected currency:
-- ``period_story``: the "In brief" card (headline and three sentences).
+- ``period_story``: the "In brief" card (a headline and two or three sentences:
+  in USD only the USD figures, in GBP or EUR also what the exchange rate did).
 - ``impact_story``: the line under each currency impact chart.
+- ``hedge_story``: the "In brief" card of the FX hedge strategy tab.
 
 Built from the same figures as the KPI cards and charts, so they update with the
 daily data, the period picker and the currency switch. The wording is
@@ -37,12 +39,6 @@ def day(ts, weekday=False, year=False):
     return (f"{ts:%a} " if weekday else "") + f"{ts.day} {ts:%b}" + (f" {ts.year}" if year else "")
 
 
-def _verb(change):
-    if abs(change) < FLAT:
-        return "held steady at"
-    return "rose" if change > 0 else "fell"
-
-
 def headline(summary, cur, start, year=False):
     change = summary.loc[cur, "since_start"]
     if abs(change) < FLAT:
@@ -59,37 +55,33 @@ def latest_close(prices, summary, cur, fmt=plain_change, year=False):
 
 
 def _currency_role(oil_change, currency_gained, name):
-    """What the currency did to the oil move, for someone paying in it."""
+    """What the currency did to the move in the oil price (in USD), for someone paying in it."""
     strength = f"the stronger {name}" if currency_gained else f"the weaker {name}"
     if abs(oil_change) < FLAT:
         return f"{strength} made oil {'cheaper' if currency_gained else 'dearer'}"
     if oil_change < 0:
-        return f"{strength} {'made the fall even better' if currency_gained else 'took away part of the fall'}"
-    return f"{strength} {'softened the rise' if currency_gained else 'made the rise worse'}"
+        role = "made the fall in the oil price even better" if currency_gained else "took away part of the fall in the oil price"
+    else:
+        role = "softened the rise in the oil price" if currency_gained else "made the rise in the oil price worse"
+    return f"{strength} {role}"
 
 
 def currency_effect(summary, cur, fmt=plain_change, fmt_effect=None):
-    """How the exchange rate changed the move for a buyer in GBP or EUR, or (in USD)
-    how the move looked in GBP and EUR.
+    """How the exchange rate changed the move for a buyer in GBP or EUR (``cur``).
 
     ``fmt_effect`` shows the currency effect itself (the app colours it by cost:
     red when positive, as the currency made oil dearer).
     """
     fmt_effect = fmt_effect or fmt
     usd = summary.loc["USD", "since_start"]
-    if cur == "USD":
-        gbp, eur = summary.loc["GBP", "since_start"], summary.loc["EUR", "since_start"]
-        return f"For buyers paying in other currencies the move was {fmt(gbp)} in GBP and {fmt(eur)} in EUR."
-
     effect = summary.loc[cur, "currency_effect"]
-    sentence = f"In USD the price {_verb(usd)} {fmt(usd)}. "
     if abs(effect) < FLAT:
-        return sentence + f"The exchange rate made little difference for {BUYERS[cur]}."
+        return f"The exchange rate made little difference for {BUYERS[cur]}."
     name = CURRENCY_NAMES[cur]
     vs_usd = 1 / (1 + effect) - 1  # the currency against the dollar: positive when it gained
     gained = vs_usd > 0
     move = "gained on" if gained else "lost ground against"
-    return sentence + (
+    return (
         f"The {name} {move} the dollar ({fmt(vs_usd)}), so for {BUYERS[cur]} "
         f"{_currency_role(usd, gained, name)}: currency effect {fmt_effect(effect)}."
     )
@@ -120,12 +112,14 @@ def position(history, summary, cur, year=False):
 
 
 def period_story(prices, history, summary, cur, fmt=plain_change, year=False, fmt_effect=None):
-    """(headline, sentences) for the period in ``prices``, in currency ``cur``."""
-    sentences = [
-        latest_close(prices, summary, cur, fmt, year),
-        currency_effect(summary, cur, fmt, fmt_effect),
-        position(history.loc[: prices.index[-1]], summary, cur, year),
-    ]
+    """(headline, sentences) for the period in ``prices``, in currency ``cur``.
+
+    In USD the story stays in USD; in GBP or EUR it adds what the exchange rate did.
+    """
+    sentences = [latest_close(prices, summary, cur, fmt, year)]
+    if cur != "USD":
+        sentences.append(currency_effect(summary, cur, fmt, fmt_effect))
+    sentences.append(position(history.loc[: prices.index[-1]], summary, cur, year))
     return headline(summary, cur, prices.index[0], year), sentences
 
 
@@ -153,3 +147,61 @@ def impact_story(breakdown, cur, start, fmt=plain_change, fmt_money=None, year=F
         f"({money(breakdown['start'], cur)} → {money(breakdown['end'], cur)})."
     )
     return title, line
+
+
+def month(period):
+    """'Nov 2026' for a monthly Period."""
+    return period.strftime("%b %Y")
+
+
+def usd_rate(quote, cur):
+    """'$1.3105 per £'."""
+    return f"${quote:.4f} per {SYMBOLS[cur]}"
+
+
+def _plural(count, word):
+    return f"{count} {word}" + ("" if count == 1 else "s")
+
+
+def hedge_story(summary, cur, ratio, horizon, fmt_money=None, fmt_pct=plain_change):
+    """(headline, sentences) for the FX hedge strategy tab.
+
+    ``summary`` comes from hedge.hedge_summary. ``fmt_money`` and ``fmt_pct`` show the
+    hedge result (the app colours them by cost: red when the hedge added cost).
+    """
+    fmt_money = fmt_money or (lambda value: money(value, cur, sign=True))
+    name = CURRENCY_NAMES[cur]
+    plan = f"Hedging {ratio:.0%} of the dollars {_plural(horizon, 'month')} ahead"
+    result = summary["result"]
+    if abs(summary["result_pct"]) < FLAT:
+        title = f"{plan} made little difference to the cost"
+    else:
+        title = f"{plan} {'saved' if result < 0 else 'added'} {money(abs(result), cur)} a barrel"
+
+    count = summary["months"]
+    sentences = [
+        f"From {month(summary['first'])} to {month(summary['last'])} ({_plural(count, 'month')}) oil cost "
+        f"{money(summary['hedged'], cur)} a barrel on average with the hedge, against "
+        f"{money(summary['unhedged'], cur)} without it: {fmt_money(result)} a barrel ({fmt_pct(summary['result_pct'])}).",
+        f"The rate paid was {usd_rate(summary['paid_quote'], cur)}, against {usd_rate(summary['market_quote'], cur)} "
+        f"at the market, and the hedge saved money in {summary['months_saved']} of the {_plural(count, 'month')}.",
+    ]
+    # Why, when the trend explains the result: dollars bought ahead are dearer when the
+    # currency then gains, and cheaper when it then loses ground.
+    gained = summary["currency_move"] > 0
+    if gained and result > 0:
+        sentences.append(
+            f"The {name} gained on the dollar over these months, so the rates locked in earlier were worse than the market."
+        )
+    elif not gained and result < 0:
+        sentences.append(
+            f"The {name} lost ground against the dollar over these months, so the rates locked in earlier beat the market."
+        )
+    paid_range = summary["paid_high"] - summary["paid_low"]
+    market_range = summary["market_high"] - summary["market_low"]
+    steadier = "It made the cost steadier: the" if paid_range < market_range else "The"
+    sentences.append(
+        f"{steadier} rate paid each month stayed between ${summary['paid_low']:.4f} and ${summary['paid_high']:.4f}, "
+        f"against ${summary['market_low']:.4f} and ${summary['market_high']:.4f} at the market."
+    )
+    return title, sentences

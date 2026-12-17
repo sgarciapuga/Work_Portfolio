@@ -161,16 +161,18 @@ def test_headline_names_the_currency_and_direction():
 def test_currency_effect_sentence_for_a_weaker_pound():
     summary = period_summary(_prices([80.0, 80.0], gbp_rate=[0.75, 0.825]))
     text = currency_effect(summary, "GBP")
-    assert text.startswith("In USD the price held steady at +0.00%.")
-    assert "The pound lost ground against the dollar" in text
+    assert text.startswith("The pound lost ground against the dollar")
+    assert "In USD" not in text
+    assert "made oil dearer" in text
     assert "currency effect +10.00%" in text
 
 
-def test_currency_effect_sentence_in_usd_gives_gbp_and_eur():
-    summary = period_summary(_prices([80.0, 88.0]))
-    assert currency_effect(summary, "USD") == (
-        "For buyers paying in other currencies the move was +10.00% in GBP and +10.00% in EUR."
-    )
+def test_usd_story_stays_in_usd():
+    history = _prices([80.0 + i for i in range(40)])
+    summary = period_summary(history)
+    title, sentences = period_story(history, history, summary, "USD")
+    assert len(sentences) == 2
+    assert not any("GBP" in s or "EUR" in s or "pound" in s or "euro" in s for s in sentences)
 
 
 def test_period_story_has_a_headline_and_three_sentences():
@@ -229,10 +231,10 @@ def test_impact_breakdown_adds_up_exactly():
 @pytest.mark.parametrize(
     "usd,gbp_rate,phrase",
     [
-        ([80.0, 72.0], [0.80, 0.75], "the stronger pound made the fall even better"),
-        ([80.0, 72.0], [0.75, 0.80], "the weaker pound took away part of the fall"),
-        ([80.0, 88.0], [0.80, 0.75], "the stronger pound softened the rise"),
-        ([80.0, 88.0], [0.75, 0.80], "the weaker pound made the rise worse"),
+        ([80.0, 72.0], [0.80, 0.75], "the stronger pound made the fall in the oil price even better"),
+        ([80.0, 72.0], [0.75, 0.80], "the weaker pound took away part of the fall in the oil price"),
+        ([80.0, 88.0], [0.80, 0.75], "the stronger pound softened the rise in the oil price"),
+        ([80.0, 88.0], [0.75, 0.80], "the weaker pound made the rise in the oil price worse"),
     ],
 )
 def test_currency_effect_explains_what_the_currency_did_to_the_move(usd, gbp_rate, phrase):
