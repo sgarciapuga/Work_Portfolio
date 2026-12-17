@@ -272,8 +272,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p><strong>The result:</strong> one clean source of Brent prices, and a dashboard that shows what oil costs in dollars, pounds and euros, and how much of the move came from the exchange rate.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/dashboard.png" class="img-fluid figure-img" alt="Screenshot of the Brent crude oil dashboard in GBP from 2 January 2025 to 16 December 2026: a currency switch, quick periods with 2Y selected, KPI cards for the latest price, period average, period low and high and 30-day volatility, an In brief summary, and the start of a price chart with its 30-day average."></p>
-<figcaption>The Streamlit dashboard in GBP over two years: KPI cards, a written summary and the price with its 30-day average.</figcaption>
+<p><img src="images/dashboard.png" class="img-fluid figure-img" alt="Screenshot of the Brent crude oil dashboard in GBP from 2 January 2025 to 16 December 2026: a currency switch, quick periods with 2Y selected, KPI cards for the latest price, period average, period low and high and 30-day volatility, an In brief summary, the price chart with its 30-day average and, next to it, the currency impact of GBP against USD."></p>
+<figcaption>The Streamlit dashboard in GBP over two years: KPI cards, a written summary, the price with its 30-day average and the currency impact against USD.</figcaption>
 </figure>
 </div>
 </section>
@@ -418,19 +418,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><strong>Currency switch:</strong> USD, GBP or EUR. Every card, chart and sentence follows it.</li>
 <li><strong>KPI cards:</strong> latest price (against the previous day and since the start of the period), period average, period low and high, and 30-day volatility.</li>
 <li><strong>In brief:</strong> a short summary that updates itself from the numbers. In GBP or EUR it explains how much of the move came from the exchange rate.</li>
-<li><strong>Price chart:</strong> the price with its 30-day average and the period high and low.</li>
-<li><strong>Currency impact:</strong> one chart for a UK buyer and one for a euro-area buyer (see below).</li>
+<li><strong>Two charts side by side:</strong> the price with its 30-day average and the period high and low, and next to it Brent in USD, GBP and EUR rebased to 100 (in USD) or the currency impact against USD (in GBP or EUR, see below).</li>
 <li><strong>Period summary:</strong> latest, average, high and low for the three currencies, the change since the start and the currency effect.</li>
 <li><strong>Period controls:</strong> quick periods (1M, 3M, YTD, 1Y, 2Y, All; 2 years by default), a date picker and a CSV download of the selected period.</li>
 </ul>
 <section id="currency-impact" class="level2">
 <h2 class="anchored" data-anchor-id="currency-impact">Currency impact</h2>
 <p>Brent is priced in dollars, so a buyer paying in pounds or euros also carries the exchange rate. When their currency gains on the dollar, a fall in oil is even better and a rise hurts less. When it loses ground, it works the other way.</p>
-<p>Each chart shows two lines in GBP or EUR: the actual price, and a dashed line with what Brent would have cost at the exchange rate of the first day of the period (only the oil price moving). The gap between them is shaded green where the currency saved money and red where it added cost. Under the chart, the change per barrel is split into the oil price and the currency, and the two add up to the total.</p>
+<p>In GBP or EUR, the chart next to the price shows two lines: the actual price, and a dashed line with what Brent would have cost at the exchange rate of the first day of the period (only the oil price moving). The gap between them is shaded green where the currency saved money and red where it added cost. Under the chart, the change per barrel is split into the oil price and the currency, and the two add up to the total.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/currency_impact.png" class="img-fluid figure-img" alt="Two charts from the dashboard. For a UK buyer, the actual price in GBP sits mostly below the price at the 2 January 2025 exchange rate, shaded green: the pound gained 2.76% on the dollar and saved 1.87 pounds a barrel. For a euro-area buyer, the euro gained 3.71% and saved 2.99 euros a barrel."></p>
-<figcaption>Currency impact over two years: the pound and the euro gained on the dollar, so both buyers paid less than the dollar price alone shows.</figcaption>
+<p><img src="images/currency_impact.png" class="img-fluid figure-img" alt="The Currency impact: GBP vs USD chart from the dashboard. The actual price in GBP sits mostly below the price at the 2 January 2025 exchange rate, shaded green. The pound gained 2.76% on the dollar: per barrel, oil price +8.25 pounds, currency -1.87 pounds (saved), total +6.39 pounds."></p>
+<figcaption>Currency impact for GBP over two years: the pound gained on the dollar, so a UK buyer paid less than the dollar price alone shows.</figcaption>
 </figure>
 </div>
 <p>The <strong>currency effect</strong> in the period summary shows the same thing in %:</p>
@@ -482,7 +481,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="example" class="level1">
 <h1>Example</h1>
 <p>Brent in USD, and in GBP and EUR with the same day’s FX rate. The latest market days:</p>
-<div id="40310207" class="cell" data-execution_count="1">
+<div id="51a73520" class="cell" data-execution_count="1">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
@@ -517,13 +516,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <style type="text/css">
 </style>
 
-<table id="T_b0e79" class="caption-top table table-sm table-striped small">
+<table id="T_bfcc8" class="caption-top table table-sm table-striped small">
 <thead>
 <tr class="header">
 <th class="blank level0" data-quarto-table-cell-role="th">&nbsp;</th>
-<th id="T_b0e79_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">USD</th>
-<th id="T_b0e79_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">GBP</th>
-<th id="T_b0e79_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">EUR</th>
+<th id="T_bfcc8_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">USD</th>
+<th id="T_bfcc8_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">GBP</th>
+<th id="T_bfcc8_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">EUR</th>
 </tr>
 <tr class="even">
 <th class="index_name level0" data-quarto-table-cell-role="th">Date</th>
@@ -534,53 +533,53 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </thead>
 <tbody>
 <tr class="odd">
-<th id="T_b0e79_level0_row0" class="row_heading level0 row0" data-quarto-table-cell-role="th">Tue 08 Dec 2026</th>
-<td id="T_b0e79_row0_col0" class="data row0 col0">$90.75</td>
-<td id="T_b0e79_row0_col1" class="data row0 col1">£69.86</td>
-<td id="T_b0e79_row0_col2" class="data row0 col2">€83.67</td>
+<th id="T_bfcc8_level0_row0" class="row_heading level0 row0" data-quarto-table-cell-role="th">Tue 08 Dec 2026</th>
+<td id="T_bfcc8_row0_col0" class="data row0 col0">$90.75</td>
+<td id="T_bfcc8_row0_col1" class="data row0 col1">£69.86</td>
+<td id="T_bfcc8_row0_col2" class="data row0 col2">€83.67</td>
 </tr>
 <tr class="even">
-<th id="T_b0e79_level0_row1" class="row_heading level0 row1" data-quarto-table-cell-role="th">Wed 09 Dec 2026</th>
-<td id="T_b0e79_row1_col0" class="data row1 col0">$89.70</td>
-<td id="T_b0e79_row1_col1" class="data row1 col1">£68.75</td>
-<td id="T_b0e79_row1_col2" class="data row1 col2">€82.45</td>
+<th id="T_bfcc8_level0_row1" class="row_heading level0 row1" data-quarto-table-cell-role="th">Wed 09 Dec 2026</th>
+<td id="T_bfcc8_row1_col0" class="data row1 col0">$89.70</td>
+<td id="T_bfcc8_row1_col1" class="data row1 col1">£68.75</td>
+<td id="T_bfcc8_row1_col2" class="data row1 col2">€82.45</td>
 </tr>
 <tr class="odd">
-<th id="T_b0e79_level0_row2" class="row_heading level0 row2" data-quarto-table-cell-role="th">Thu 10 Dec 2026</th>
-<td id="T_b0e79_row2_col0" class="data row2 col0">$90.18</td>
-<td id="T_b0e79_row2_col1" class="data row2 col1">£69.30</td>
-<td id="T_b0e79_row2_col2" class="data row2 col2">€83.08</td>
+<th id="T_bfcc8_level0_row2" class="row_heading level0 row2" data-quarto-table-cell-role="th">Thu 10 Dec 2026</th>
+<td id="T_bfcc8_row2_col0" class="data row2 col0">$90.18</td>
+<td id="T_bfcc8_row2_col1" class="data row2 col1">£69.30</td>
+<td id="T_bfcc8_row2_col2" class="data row2 col2">€83.08</td>
 </tr>
 <tr class="even">
-<th id="T_b0e79_level0_row3" class="row_heading level0 row3" data-quarto-table-cell-role="th">Fri 11 Dec 2026</th>
-<td id="T_b0e79_row3_col0" class="data row3 col0">$84.77</td>
-<td id="T_b0e79_row3_col1" class="data row3 col1">£65.42</td>
-<td id="T_b0e79_row3_col2" class="data row3 col2">€78.35</td>
+<th id="T_bfcc8_level0_row3" class="row_heading level0 row3" data-quarto-table-cell-role="th">Fri 11 Dec 2026</th>
+<td id="T_bfcc8_row3_col0" class="data row3 col0">$84.77</td>
+<td id="T_bfcc8_row3_col1" class="data row3 col1">£65.42</td>
+<td id="T_bfcc8_row3_col2" class="data row3 col2">€78.35</td>
 </tr>
 <tr class="odd">
-<th id="T_b0e79_level0_row4" class="row_heading level0 row4" data-quarto-table-cell-role="th">Mon 14 Dec 2026</th>
-<td id="T_b0e79_row4_col0" class="data row4 col0">$84.78</td>
-<td id="T_b0e79_row4_col1" class="data row4 col1">£65.86</td>
-<td id="T_b0e79_row4_col2" class="data row4 col2">€78.84</td>
+<th id="T_bfcc8_level0_row4" class="row_heading level0 row4" data-quarto-table-cell-role="th">Mon 14 Dec 2026</th>
+<td id="T_bfcc8_row4_col0" class="data row4 col0">$84.78</td>
+<td id="T_bfcc8_row4_col1" class="data row4 col1">£65.86</td>
+<td id="T_bfcc8_row4_col2" class="data row4 col2">€78.84</td>
 </tr>
 <tr class="even">
-<th id="T_b0e79_level0_row5" class="row_heading level0 row5" data-quarto-table-cell-role="th">Tue 15 Dec 2026</th>
-<td id="T_b0e79_row5_col0" class="data row5 col0">$83.17</td>
-<td id="T_b0e79_row5_col1" class="data row5 col1">£64.85</td>
-<td id="T_b0e79_row5_col2" class="data row5 col2">€77.49</td>
+<th id="T_bfcc8_level0_row5" class="row_heading level0 row5" data-quarto-table-cell-role="th">Tue 15 Dec 2026</th>
+<td id="T_bfcc8_row5_col0" class="data row5 col0">$83.17</td>
+<td id="T_bfcc8_row5_col1" class="data row5 col1">£64.85</td>
+<td id="T_bfcc8_row5_col2" class="data row5 col2">€77.49</td>
 </tr>
 <tr class="odd">
-<th id="T_b0e79_level0_row6" class="row_heading level0 row6" data-quarto-table-cell-role="th">Wed 16 Dec 2026</th>
-<td id="T_b0e79_row6_col0" class="data row6 col0">$86.18</td>
-<td id="T_b0e79_row6_col1" class="data row6 col1">£67.54</td>
-<td id="T_b0e79_row6_col2" class="data row6 col2">€80.51</td>
+<th id="T_bfcc8_level0_row6" class="row_heading level0 row6" data-quarto-table-cell-role="th">Wed 16 Dec 2026</th>
+<td id="T_bfcc8_row6_col0" class="data row6 col0">$86.18</td>
+<td id="T_bfcc8_row6_col1" class="data row6 col1">£67.54</td>
+<td id="T_bfcc8_row6_col2" class="data row6 col2">€80.51</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
 <p>The currency impact for a UK buyer over the whole history: the actual price in GBP against the price at the exchange rate of the first day. Green is where the pound saved money, red where it added cost:</p>
-<div id="747230ec" class="cell" data-execution_count="2">
+<div id="fbc616fb" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Same colours as the Streamlit dashboard.</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>gbp_rate <span class="op">=</span> prices[<span class="st">'GBP'</span>] <span class="op">/</span> prices[<span class="st">'USD'</span>]</span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>constant <span class="op">=</span> prices[<span class="st">'USD'</span>] <span class="op">*</span> gbp_rate.iloc[<span class="dv">0</span>]</span>

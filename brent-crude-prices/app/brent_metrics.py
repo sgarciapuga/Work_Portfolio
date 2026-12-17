@@ -139,6 +139,30 @@ def range_position(row):
     return (row["latest"] - row["low"]) / span if span else 0.5
 
 
+def rebased(prices, columns=CURRENCIES):
+    """Prices indexed to 100 on the first day of the period."""
+    selected = prices[list(columns)]
+    return selected / selected.iloc[0] * 100
+
+
+def label_positions(values, min_gap):
+    """Label heights for end labels: as close to ``values`` (sorted high to low) as
+    possible, at least ``min_gap`` apart, with clusters centred on their points."""
+    groups = []  # each group: [values in it, top position]
+    for value in values:
+        groups.append([[value], value])
+        # Merge with the group above while they overlap, then re-centre the merged group.
+        while len(groups) > 1:
+            (upper, upper_top), (lower, lower_top) = groups[-2], groups[-1]
+            upper_bottom = upper_top - (len(upper) - 1) * min_gap
+            if upper_bottom - lower_top >= min_gap:
+                break
+            members = upper + lower
+            centre = sum(members) / len(members)
+            groups[-2:] = [[members, centre + (len(members) - 1) * min_gap / 2]]
+    return [top - i * min_gap for members, top in groups for i in range(len(members))]
+
+
 def currency_impact(prices, cur):
     """Brent in ``cur`` (GBP or EUR) day by day, at the actual exchange rate and at
     the rate of the period's first day.

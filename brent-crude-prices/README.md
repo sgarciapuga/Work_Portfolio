@@ -62,8 +62,9 @@ It needs `DATABASE_URL` in the root `.env` (or the environment).
 - **Currency switch:** USD, GBP or EUR. Every card, chart and sentence follows it.
 - **KPI cards:** latest price (vs previous day and since the start of the period), period average, period low and high, and 30-day volatility (annualised).
 - **In brief:** a short summary written from the same figures, including the currency effect.
-- **Price chart:** the price with its 30-day average and period high and low (dates show the year when the period runs over more than one year).
-- **Currency impact:** for a UK buyer (GBP) and a euro-area buyer (EUR), the actual price against the price at the exchange rate of the period's first day. The gap is shaded green where the currency saved money and red where it added cost, and the change per barrel is split into oil price and currency.
+- **Two charts side by side:** the price with its 30-day average and period high and low (dates show the year when the period runs over more than one year), and next to it:
+  - **in USD:** Brent in USD, GBP and EUR rebased to 100;
+  - **in GBP or EUR: Currency impact vs USD:** the actual price against the price at the exchange rate of the period's first day. The gap is shaded green where the currency saved money and red where it added cost, and the change per barrel is split into oil price and currency.
 - **Period summary:** latest, average, high and low for the three currencies, the change since the start and the currency effect.
 - **Period controls:** quick periods (1M, 3M, YTD, 1Y, 2Y, All; 2 years by default), a date picker and a CSV download.
 - **Info icons (ⓘ):** explain a card or chart on hover.

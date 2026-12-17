@@ -21,7 +21,7 @@ A daily feed of the Brent crude oil price, stored and reported automatically. Th
 
 **The result:** one clean source of Brent prices, and a dashboard that shows what oil costs in dollars, pounds and euros, and how much of the move came from the exchange rate.
 
-![The Streamlit dashboard in GBP over two years: KPI cards, a written summary and the price with its 30-day average.](images/dashboard.png){fig-alt="Screenshot of the Brent crude oil dashboard in GBP from 2 January 2025 to 16 December 2026: a currency switch, quick periods with 2Y selected, KPI cards for the latest price, period average, period low and high and 30-day volatility, an In brief summary, and the start of a price chart with its 30-day average."}
+![The Streamlit dashboard in GBP over two years: KPI cards, a written summary, the price with its 30-day average and the currency impact against USD.](images/dashboard.png){fig-alt="Screenshot of the Brent crude oil dashboard in GBP from 2 January 2025 to 16 December 2026: a currency switch, quick periods with 2Y selected, KPI cards for the latest price, period average, period low and high and 30-day volatility, an In brief summary, the price chart with its 30-day average and, next to it, the currency impact of GBP against USD."}
 
 # Why I built it
 
@@ -102,8 +102,7 @@ The dashboard is written in Python and kept in this repository with the rest of 
 - **Currency switch:** USD, GBP or EUR. Every card, chart and sentence follows it.
 - **KPI cards:** latest price (against the previous day and since the start of the period), period average, period low and high, and 30-day volatility.
 - **In brief:** a short summary that updates itself from the numbers. In GBP or EUR it explains how much of the move came from the exchange rate.
-- **Price chart:** the price with its 30-day average and the period high and low.
-- **Currency impact:** one chart for a UK buyer and one for a euro-area buyer (see below).
+- **Two charts side by side:** the price with its 30-day average and the period high and low, and next to it Brent in USD, GBP and EUR rebased to 100 (in USD) or the currency impact against USD (in GBP or EUR, see below).
 - **Period summary:** latest, average, high and low for the three currencies, the change since the start and the currency effect.
 - **Period controls:** quick periods (1M, 3M, YTD, 1Y, 2Y, All; 2 years by default), a date picker and a CSV download of the selected period.
 
@@ -111,9 +110,9 @@ The dashboard is written in Python and kept in this repository with the rest of 
 
 Brent is priced in dollars, so a buyer paying in pounds or euros also carries the exchange rate. When their currency gains on the dollar, a fall in oil is even better and a rise hurts less. When it loses ground, it works the other way.
 
-Each chart shows two lines in GBP or EUR: the actual price, and a dashed line with what Brent would have cost at the exchange rate of the first day of the period (only the oil price moving). The gap between them is shaded green where the currency saved money and red where it added cost. Under the chart, the change per barrel is split into the oil price and the currency, and the two add up to the total.
+In GBP or EUR, the chart next to the price shows two lines: the actual price, and a dashed line with what Brent would have cost at the exchange rate of the first day of the period (only the oil price moving). The gap between them is shaded green where the currency saved money and red where it added cost. Under the chart, the change per barrel is split into the oil price and the currency, and the two add up to the total.
 
-![Currency impact over two years: the pound and the euro gained on the dollar, so both buyers paid less than the dollar price alone shows.](images/currency_impact.png){fig-alt="Two charts from the dashboard. For a UK buyer, the actual price in GBP sits mostly below the price at the 2 January 2025 exchange rate, shaded green: the pound gained 2.76% on the dollar and saved 1.87 pounds a barrel. For a euro-area buyer, the euro gained 3.71% and saved 2.99 euros a barrel."}
+![Currency impact for GBP over two years: the pound gained on the dollar, so a UK buyer paid less than the dollar price alone shows.](images/currency_impact.png){fig-alt="The Currency impact: GBP vs USD chart from the dashboard. The actual price in GBP sits mostly below the price at the 2 January 2025 exchange rate, shaded green. The pound gained 2.76% on the dollar: per barrel, oil price +8.25 pounds, currency -1.87 pounds (saved), total +6.39 pounds."}
 
 The **currency effect** in the period summary shows the same thing in %:
 

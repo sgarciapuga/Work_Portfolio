@@ -6,10 +6,12 @@ One page:
   periods (2 years by default), a date picker and a CSV download.
 - KPI cards (latest price, period average, period range, 30-day volatility)
   and an "In brief" summary written from the same figures.
-- The price with its 30-day average and period high and low.
-- Currency impact, for a UK buyer (GBP) and a euro-area buyer (EUR): the actual
-  price against the price at the period's first exchange rate, with the gap
-  shaded (what the currency added or saved) and the move split per barrel.
+- Two charts side by side: the price with its 30-day average and period high
+  and low, and next to it
+  - in USD: Brent in USD, GBP and EUR rebased to 100;
+  - in GBP or EUR: the currency impact against USD: the actual price against
+    the price at the period's first exchange rate, with the gap shaded (what
+    the currency added or saved) and the move split per barrel.
 - Period summary of the three currencies, with the currency effect.
 
 Run from the repository root:
@@ -34,7 +36,6 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from brent_metrics import (
-    CONVERTED,
     CURRENCIES,
     MOVING_AVERAGE_DAYS,
     PERIOD_PRESETS,
@@ -43,11 +44,13 @@ from brent_metrics import (
     currency_impact,
     filter_period,
     impact_breakdown,
+    label_positions,
     moving_average,
     period_csv,
     period_summary,
     preset_start,
     range_position,
+    rebased,
     spans_years,
     to_prices,
 )
@@ -80,7 +83,6 @@ IMPACT_FILLS = {
 DEFAULT_PRESET = "2Y"
 DEFAULT_CURRENCY = "USD"
 CURRENCY_LABELS = {"USD": "$ USD", "GBP": "£ GBP", "EUR": "€ EUR"}
-BUYER_TITLES = {"GBP": "UK buyer, paying in pounds", "EUR": "Euro-area buyer, paying in euros"}
 
 # Data is reloaded once a day at this time. The pipeline stores the previous
 # market day's price early in the morning UTC (scheduled 05:17 UTC).
@@ -223,10 +225,12 @@ CSS = (
     "<style>\n"
     ".block-container { padding: 2.5rem 2.5rem 1rem; max-width: none; }\n"
     "@media (max-width: 640px) { .block-container { padding: 2.5rem 1rem 1rem; } }\n"
-    # The price chart takes the screen height left after the header and KPI cards
-    # (about 520px); the currency impact charts below keep CHART_HEIGHT.
-    + chart_height_css(["br-chart-price"], "--br-chart-height", "clamp(380px, calc(100vh - 520px), 720px)")
-    + """@media (max-width: 640px) { :root { --br-chart-height: 380px; } }
+    # The two charts side by side take the screen height left after the header and
+    # KPI cards (about 560px). The currency impact chart shares its card with a
+    # headline and a per-barrel line, so its plot is shorter by their height.
+    + chart_height_css(["br-chart-price", "br-chart-side"], "--br-chart-height", "clamp(360px, calc(100vh - 560px), 620px)")
+    + chart_height_css(["br-chart-impact"], "--br-impact-height", "calc(var(--br-chart-height) - 52px)")
+    + """@media (max-width: 640px) { :root { --br-chart-height: 360px; } }
 .br-subtitle { opacity: .75; margin-top: -.6rem; }
 .br-updated { text-align: right; opacity: .75; font-size: .9rem; margin-bottom: .25rem; }
 .br-label { font-size: 1.1rem; display: flex; align-items: center; gap: .45rem; }
@@ -237,10 +241,8 @@ CSS = (
 .br-changes { display: flex; flex-wrap: wrap; gap: .4rem 1rem; font-size: .9rem; padding-bottom: .9rem; }
 .br-changes > span { opacity: .9; white-space: nowrap; }
 .br-section { font-size: 1.15rem; font-weight: 600; margin: .2rem 0 -.4rem; }
-.br-heading { font-size: 1.45rem; font-weight: 600; margin: .6rem 0 0; }
-.br-intro { font-size: .95rem; line-height: 1.6; opacity: .85; margin: .1rem 0 .2rem; max-width: 1100px; }
-.br-impact-title { font-size: 1rem; line-height: 1.5; margin: .35rem 0 0; }
-.br-impact-line { font-size: .92rem; line-height: 1.6; opacity: .9; margin-bottom: .3rem; }
+.br-impact-title { font-size: .95rem; line-height: 1.5; margin: .35rem 0 0; }
+.br-impact-line { font-size: .9rem; line-height: 1.5; opacity: .9; margin-bottom: .2rem; }
 .br-pill { padding: .15rem .45rem; border-radius: 4px; margin-right: .35rem; font-variant-numeric: tabular-nums; }
 .br-up, .br-saved { background: rgba(30,142,62,.14); color: var(--br-up); }
 .br-down, .br-added { background: rgba(217,48,37,.12); color: var(--br-down); }
@@ -330,6 +332,51 @@ def price_chart(period, average, cur, with_year):
     return _base_layout(fig, series.index, with_year)
 
 
+def rebased_chart(period, with_year):
+    """Brent in USD, GBP and EUR, each 100 on the first day, labelled at its end."""
+    indexed = rebased(period)
+    fig = go.Figure()
+    for cur in CURRENCIES:
+        color = COLORS[cur]
+        fig.add_trace(
+            go.Scatter(
+                x=indexed.index,
+                y=indexed[cur],
+                name=cur,
+                mode="lines",
+                line=dict(color=color, width=2),
+                customdata=period[cur],
+                hovertemplate=f"%{{y:.1f}} ({SYMBOLS[cur]}%{{customdata:,.2f}})<extra>{cur}</extra>",
+            )
+        )
+        # End marker in the line colour; the label beside it stays in the text colour.
+        fig.add_trace(
+            go.Scatter(
+                x=indexed.index[-1:],
+                y=indexed[cur].iloc[-1:],
+                mode="markers",
+                marker=dict(color=color, size=8),
+                cliponaxis=False,
+                showlegend=False,
+                hoverinfo="skip",
+            )
+        )
+
+    # Label each line at its last point, pushed apart when the ends are close.
+    ends = indexed.iloc[-1].sort_values(ascending=False)
+    span = max(indexed.max().max() - indexed.min().min(), 1)
+    for (cur, value), y in zip(ends.items(), label_positions(ends.tolist(), min_gap=span * 0.06)):
+        fig.add_annotation(
+            x=indexed.index[-1], y=y, text=f"{cur} {value:.1f}", showarrow=False,
+            xanchor="left", xshift=8, font=dict(size=12),
+        )
+
+    fig.add_hline(y=100, line=dict(color=REFERENCE_GREY, width=1))
+    _base_layout(fig, indexed.index, with_year)
+    fig.update_layout(margin=dict(r=80))  # room for the end labels
+    return fig
+
+
 def impact_chart(period, cur, start_text, with_year):
     """Brent in ``cur`` at the actual exchange rate and at the period's first rate.
 
@@ -343,7 +390,7 @@ def impact_chart(period, cur, start_text, with_year):
     # Each fill runs from the dashed line to the actual price, on the days it is on that side.
     for name, side, color in (
         ("Currency added cost", np.maximum(actual, constant), fills["added"]),
-        ("Currency saved money", np.minimum(actual, constant), fills["saved"]),
+        ("Currency saved", np.minimum(actual, constant), fills["saved"]),
     ):
         fig.add_trace(go.Scatter(x=constant.index, y=constant, mode="lines", line=dict(width=0),
                                  showlegend=False, hoverinfo="skip"))
@@ -353,7 +400,7 @@ def impact_chart(period, cur, start_text, with_year):
         go.Scatter(
             x=constant.index,
             y=constant,
-            name=f"At the {start_text} exchange rate",
+            name=f"At the {start_text} rate",
             mode="lines",
             line=dict(color=REFERENCE_GREY, width=1.5, dash="dash"),
             hovertemplate=f"{SYMBOLS[cur]}%{{y:,.2f}}<extra>At the {start_text} rate</extra>",
@@ -363,7 +410,7 @@ def impact_chart(period, cur, start_text, with_year):
         go.Scatter(
             x=actual.index,
             y=actual,
-            name="Actual price",
+            name="Actual",
             mode="lines",
             line=dict(color=COLORS[cur], width=2),
             customdata=impact["impact"],
@@ -559,41 +606,41 @@ with kpi_row.container(border=True, key="br-story"):
         unsafe_allow_html=True,
     )
 
-# Price chart
-with st.container(border=True):
+# Charts: the price, and beside it the base-100 chart (USD) or the currency impact (GBP, EUR)
+left, right = st.columns(2)
+with left.container(border=True):
     section_title(f"Brent in {cur} per barrel with {MOVING_AVERAGE_DAYS}-day average", ROLL_NOTE)
     st.plotly_chart(price_chart(period, average, cur, with_year), width="stretch", height=CHART_HEIGHT,
                     config=CHART_CONFIG, key="br-chart-price")
 
-# Currency impact for buyers paying in GBP and EUR
-st.markdown(
-    f"""
-    <div class="br-heading">Currency impact</div>
-    <p class="br-intro">Brent is priced in dollars, so a buyer paying in pounds or euros also carries the
-    exchange rate. When their currency gains on the dollar, a fall in oil is even better and a rise hurts
-    less. When it loses ground, it works the other way. The dashed line is what Brent would have cost at the
-    exchange rate of {start_label}: the shaded gap is what the currency <b>saved</b> (green) or
-    <b>added</b> (red) per barrel.</p>
-    """,
-    unsafe_allow_html=True,
-)
-for column, buyer_cur in zip(st.columns(2), CONVERTED):
-    breakdown = impact_breakdown(period, buyer_cur)
-    title, line = impact_story(
-        breakdown, buyer_cur, period.index[0],
-        fmt=lambda change: pill(change, inline=True),
-        fmt_money=lambda amount, c=buyer_cur: cost_pill(amount, c),
-        year=with_year,
-    )
-    with column.container(border=True):
+with right.container(border=True):
+    if cur == "USD":
         section_title(
-            f"{BUYER_TITLES[buyer_cur]} ({buyer_cur})",
-            f"Oil price: the change at the {start_label} exchange rate. Currency: the extra cost (or saving) "
-            f"from the move in the exchange rate since then. The two add up to the change in {buyer_cur}.",
+            f"Brent in USD, GBP and EUR (rebased, {start_label} = 100)",
+            "Each line starts at 100, so the three moves can be compared. The gap between the USD line "
+            "and the GBP or EUR line comes from the exchange rate: pick GBP or EUR above to see it in detail.",
+        )
+        st.plotly_chart(rebased_chart(period, with_year), width="stretch", height=CHART_HEIGHT,
+                        config=CHART_CONFIG, key="br-chart-side")
+    else:
+        breakdown = impact_breakdown(period, cur)
+        title, line = impact_story(
+            breakdown, cur, period.index[0],
+            fmt=lambda change: pill(change, inline=True),
+            fmt_money=lambda amount: cost_pill(amount, cur),
+            year=with_year,
+        )
+        section_title(
+            f"Currency impact: {cur} vs USD",
+            f"Brent is priced in dollars, so paying in {cur} also carries the exchange rate. When {cur} gains "
+            "on the dollar, a fall in oil is even better and a rise hurts less; when it loses ground, it works "
+            f"the other way. The dashed line is what Brent would have cost at the {start_label} exchange rate "
+            "(only the oil price moving). The shaded gap is what the currency saved (green) or added (red) per "
+            "barrel. Below the chart, oil price + currency = the total change.",
         )
         st.markdown(f'<div class="br-impact-title">{title}</div>', unsafe_allow_html=True)
-        st.plotly_chart(impact_chart(period, buyer_cur, start_label, with_year), width="stretch",
-                        height=CHART_HEIGHT, config=CHART_CONFIG, key=f"br-chart-impact-{buyer_cur.lower()}")
+        st.plotly_chart(impact_chart(period, cur, start_label, with_year), width="stretch",
+                        height=CHART_HEIGHT, config=CHART_CONFIG, key="br-chart-impact")
         st.markdown(f'<div class="br-impact-line">{line}</div>', unsafe_allow_html=True)
 
 # Period summary

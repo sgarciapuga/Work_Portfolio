@@ -13,11 +13,13 @@ from brent_metrics import (  # noqa: E402
     currency_impact,
     filter_period,
     impact_breakdown,
+    label_positions,
     moving_average,
     period_csv,
     period_summary,
     preset_start,
     range_position,
+    rebased,
     spans_years,
     to_prices,
     volatility,
@@ -250,3 +252,14 @@ def test_period_story_dates_carry_the_year_when_asked():
     title, sentences = period_story(history, history, summary, "USD", year=True)
     assert title.endswith("since 1 Dec 2025")
     assert "2026" in sentences[0]
+
+
+def test_rebased_starts_at_100():
+    out = rebased(_prices([80.0, 88.0]))
+    assert out.iloc[0].tolist() == [100.0, 100.0, 100.0]
+    assert out.iloc[1, 0] == pytest.approx(110.0)
+
+
+def test_label_positions_push_close_labels_apart():
+    assert label_positions([110.0, 50.0], min_gap=5) == [110.0, 50.0]
+    assert label_positions([101.0, 100.0], min_gap=5) == pytest.approx([103.0, 98.0])
