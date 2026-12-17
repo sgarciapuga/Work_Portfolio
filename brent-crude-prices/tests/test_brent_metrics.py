@@ -1,0 +1,186 @@
+import sys
+from datetime import date
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "app"))
+
+from brent_metrics import (  # noqa: E402
+    filter_period,
+    monthly_average,
+    moving_average,
+    period_csv,
+    period_summary,
+    preset_start,
+    range_position,
+    rebased,
+    to_prices,
+    volatility,
+)
+from story import currency_effect, headline, period_story, plain_change  # noqa: E402
+
+
+def _brent(rows):
+    return pd.DataFrame(rows, columns=["date", "price_usd"])
+
+
+def _fx(rows):
+    """rows: (date, gbp_per_usd, eur_per_usd) -> fx_rates rows, USD included."""
+    records = []
+    for day, gbp, eur in rows:
+        records += [
+            {"date": day, "currency": "GBP", "fx_to_usd": gbp},
+            {"date": day, "currency": "EUR", "fx_to_usd": eur},
+            {"date": day, "currency": "USD", "fx_to_usd": 1.0},
+        ]
+    return pd.DataFrame(records)
+
+
+def test_to_prices_converts_with_the_same_days_rate():
+    prices = to_prices(
+        _brent([("2026-12-15", 80.0), ("2026-12-16", 90.0)]),
+        _fx([("2026-12-15", 0.75, 0.85), ("2026-12-16", 0.80, 0.90)]),
+    )
+    assert list(prices.columns) == ["USD", "GBP", "EUR"]
+    assert prices.loc["2026-12-15"].tolist() == pytest.approx([80.0, 60.0, 68.0])
+    assert prices.loc["2026-12-16"].tolist() == pytest.approx([90.0, 72.0, 81.0])
+
+
+def test_to_prices_uses_the_last_rate_when_the_days_rate_is_not_stored_yet():
+    prices = to_prices(
+        _brent([("2026-12-15", 80.0), ("2026-12-16", 90.0)]),
+        _fx([("2026-12-15", 0.75, 0.85)]),
+    )
+    assert prices.loc["2026-12-16", "GBP"] == pytest.approx(90.0 * 0.75)
+
+
+def test_to_prices_drops_days_before_the_first_rate():
+    prices = to_prices(
+        _brent([("2024-12-31", 74.0), ("2025-01-02", 76.0)]),
+        _fx([("2025-01-01", 0.80, 0.96), ("2025-01-02", 0.80, 0.97)]),
+    )
+    assert [d.date() for d in prices.index] == [date(2025, 1, 2)]
+
+
+def _prices(usd, gbp_rate=0.75, eur_rate=0.85, start="2026-11-02"):
+    """Market-day prices: ``usd`` a list, rates a number or a list."""
+    days = pd.bdate_range(start, periods=len(usd))
+    gbp = np.broadcast_to(gbp_rate, len(usd))
+    eur = np.broadcast_to(eur_rate, len(usd))
+    return pd.DataFrame({"USD": usd, "GBP": np.array(usd) * gbp, "EUR": np.array(usd) * eur}, index=days)
+
+
+def test_period_summary_changes_high_low_and_average():
+    prices = _prices([80.0, 84.0, 78.0, 88.0])
+    row = period_summary(prices).loc["USD"]
+    assert row.latest == 88.0
+    assert row.vs_previous_day == pytest.approx(88 / 78 - 1)
+    assert row.since_start == pytest.approx(0.10)
+    assert (row.high, row.low, row.average) == (88.0, 78.0, 82.5)
+    assert row.low_date == prices.index[2]
+
+
+def test_currency_effect_is_zero_when_the_rate_does_not_move():
+    summary = period_summary(_prices([80.0, 88.0]))
+    assert summary.loc["GBP", "since_start"] == pytest.approx(0.10)
+    assert summary.loc["GBP", "currency_effect"] == pytest.approx(0.0)
+    assert np.isnan(summary.loc["USD", "currency_effect"])
+
+
+def test_currency_effect_is_positive_when_the_currency_weakens():
+    # The dollar buys 10% more pounds at the end: oil in GBP rises 10% more than in USD.
+    summary = period_summary(_prices([80.0, 80.0], gbp_rate=[0.75, 0.825]))
+    assert summary.loc["USD", "since_start"] == pytest.approx(0.0)
+    assert summary.loc["GBP", "since_start"] == pytest.approx(0.10)
+    assert summary.loc["GBP", "currency_effect"] == pytest.approx(0.10)
+
+
+def test_vs_previous_day_looks_before_a_short_period():
+    history = _prices([80.0, 84.0, 88.0])
+    period = history.iloc[2:]
+    row = period_summary(history.iloc[1:], history).loc["USD"]
+    assert row.vs_previous_day == pytest.approx(88 / 84 - 1)
+    assert period_summary(period, history).loc["USD", "vs_previous_day"] == pytest.approx(88 / 84 - 1)
+
+
+def test_volatility_is_annualised_and_needs_ten_returns():
+    assert np.isnan(volatility(pd.Series([80.0, 81.0, 82.0])))
+    flat = pd.Series([80.0] * 40)
+    assert volatility(flat) == 0.0
+    alternating = pd.Series([80.0, 88.0] * 20)
+    expected = np.log(pd.Series([88 / 80, 80 / 88] * 15)).std() * np.sqrt(252)
+    assert volatility(alternating) == pytest.approx(expected)
+
+
+def test_range_position():
+    assert range_position(pd.Series({"latest": 90.0, "low": 80.0, "high": 100.0})) == 0.5
+    assert range_position(pd.Series({"latest": 80.0, "low": 80.0, "high": 80.0})) == 0.5
+
+
+def test_monthly_average_counts_market_days():
+    prices = _prices([80.0] * 21 + [90.0] * 2, start="2026-11-02")  # 21 days in November, 2 in December
+    months = monthly_average(prices["USD"])
+    assert [str(m) for m in months.index] == ["2026-11", "2026-12"]
+    assert months["average"].tolist() == [80.0, 90.0]
+    assert months["days"].tolist() == [21, 2]
+
+
+def test_moving_average_is_shorter_at_the_start():
+    assert moving_average(pd.Series([1.0, 3.0, 5.0]), days=2).tolist() == [1.0, 2.0, 4.0]
+
+
+def test_rebased_starts_at_100():
+    out = rebased(_prices([80.0, 88.0]))
+    assert out.iloc[0].tolist() == [100.0, 100.0, 100.0]
+    assert out.iloc[1, 0] == pytest.approx(110.0)
+
+
+def test_preset_start_never_goes_before_the_data():
+    assert preset_start("1Y", date(2025, 1, 2), date(2025, 6, 30)) == date(2025, 1, 2)
+    assert preset_start("YTD", date(2025, 1, 2), date(2026, 12, 16)) == date(2026, 1, 1)
+    assert preset_start("1M", date(2025, 1, 2), date(2026, 12, 16)) == date(2026, 11, 16)
+
+
+def test_filter_period_includes_both_ends():
+    prices = _prices([80.0, 81.0, 82.0])
+    assert len(filter_period(prices, prices.index[0], prices.index[-1])) == 3
+
+
+def test_period_csv_has_one_column_per_currency():
+    csv = period_csv(_prices([80.0, 88.0]))
+    assert csv.splitlines()[0] == "date,brent_usd,brent_gbp,brent_eur"
+    assert csv.splitlines()[1] == "2026-11-02,80.0,60.0,68.0"
+
+
+def test_headline_names_the_currency_and_direction():
+    summary = period_summary(_prices([80.0, 72.0]))
+    assert headline(summary, "GBP", pd.Timestamp("2026-01-01")) == "Brent is down 10.0% in GBP since 1 Jan"
+
+
+def test_currency_effect_sentence_for_a_weaker_pound():
+    summary = period_summary(_prices([80.0, 80.0], gbp_rate=[0.75, 0.825]))
+    text = currency_effect(summary, "GBP")
+    assert text.startswith("In USD the price held steady at +0.00%.")
+    assert "The pound lost ground against the dollar" in text
+    assert "currency effect +10.00%" in text
+
+
+def test_currency_effect_sentence_in_usd_gives_gbp_and_eur():
+    summary = period_summary(_prices([80.0, 88.0]))
+    assert currency_effect(summary, "USD") == (
+        "For buyers paying in other currencies the move was +10.00% in GBP and +10.00% in EUR."
+    )
+
+
+def test_period_story_has_a_headline_and_three_sentences():
+    history = _prices([80.0 + i for i in range(40)])
+    period = history.iloc[10:]
+    summary = period_summary(period, history)
+    title, sentences = period_story(period, history, summary, "EUR", fmt=plain_change)
+    assert title.startswith("Brent is up")
+    assert len(sentences) == 3
+    assert sentences[0].startswith("It closed at €")
+    assert "close to its period high" in sentences[2]

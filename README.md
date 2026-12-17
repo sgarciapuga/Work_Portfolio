@@ -16,12 +16,14 @@ The portfolio is published as a Quarto website. The landing page is [index.qmd](
 | FX Prime Brokerage Collateral | [fx-prime-brokerage-collateral/report.qmd](fx-prime-brokerage-collateral/report.qmd) | [docs/fx-prime-brokerage-collateral/report.html](docs/fx-prime-brokerage-collateral/report.html) |
 | Treasury Cashflow Simulation | [treasury-cashflow-simulation/report.qmd](treasury-cashflow-simulation/report.qmd) | [docs/treasury-cashflow-simulation/report.html](docs/treasury-cashflow-simulation/report.html) |
 | Daily FX Rates | [daily-fx-rates/report.qmd](daily-fx-rates/report.qmd) | [docs/daily-fx-rates/report.html](docs/daily-fx-rates/report.html) |
+| Brent Crude Prices | [brent-crude-prices/report.qmd](brent-crude-prices/report.qmd) | [docs/brent-crude-prices/report.html](docs/brent-crude-prices/report.html) |
 | Create Date Table | [create-date-table/report.qmd](create-date-table/report.qmd) | [docs/create-date-table/report.html](docs/create-date-table/report.html) |
 
 - **Kyriba TMS Transformation** — a source-traceable case study of Kyriba Treasury Management System functional design, data governance, integrations and continuous improvement, built from a supplied presentation. Includes an Accounting deep dive, Case 01 on FX platform integration, Case 02 on payments connectivity, Case 03 on bank statements and Case 04 on money market funds.
 - **FX Prime Brokerage Collateral** — a reproducible Python pipeline generating synthetic FX portfolio, limits, mark-to-market and collateral datasets, connected to a Power BI dashboard.
 - **Treasury Cashflow Simulation** — synthetic daily cash movements, internal sweeps, and cash-position reporting persisted to PostgreSQL.
 - **Daily FX Rates** — daily FX-rate ingestion from the Frankfurter API with historical backfill, data-quality flags, and PostgreSQL storage, shown in a [live Streamlit app](https://fx-rates-sergio.streamlit.app).
+- **Brent Crude Prices** — the daily Brent crude oil price (front-month future) from Yahoo Finance, stored in PostgreSQL and shown in a Streamlit dashboard in USD, GBP or EUR using the Daily FX Rates table.
 - **Create Date Table** — a reusable PostgreSQL calendar dimension for reporting and time intelligence.
 
 Each project folder has its own README with setup and run instructions specific to that project.
@@ -44,6 +46,7 @@ Work_Portfolio/
 ├── fx-prime-brokerage-collateral/
 ├── treasury-cashflow-simulation/
 ├── daily-fx-rates/
+├── brent-crude-prices/
 ├── create-date-table/
 ├── scripts/                     # Quarto render/preview helpers
 └── utils/                       # shared Python helpers (dates, db, logging, paths)

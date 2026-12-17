@@ -143,6 +143,10 @@ ul.task-list li input[type="checkbox"] {
 <span class="menu-text">Daily FX Rates</span></a>
   </li>  
   <li class="nav-item">
+    <a class="nav-link" href="./brent-crude-prices/report.html"> 
+<span class="menu-text">Brent Crude Prices</span></a>
+  </li>  
+  <li class="nav-item">
     <a class="nav-link" href="./create-date-table/report.html"> 
 <span class="menu-text">Create Date Table</span></a>
   </li>  
@@ -224,6 +228,13 @@ ul.task-list li input[type="checkbox"] {
 <p>Daily FX-rate ingestion from the Frankfurter API with historical backfill, data-quality flags, and PostgreSQL storage. Runs by itself every day through GitHub Actions and feeds a live Streamlit app and a Google Data Studio report, with no manual steps from source to report.</p>
 <div class="project-links">
 <p><a href="./daily-fx-rates/report.html">Open the report</a> <a href="https://fx-rates-sergio.streamlit.app" target="_blank">Live app</a> <a href="daily-fx-rates/presentation/Daily-FX-Rates.pdf" target="_blank">Presentation (PDF)</a> <a href="daily-fx-rates/presentation/Daily-FX-Rates.pptx">PowerPoint</a></p>
+</div>
+</section>
+<section id="brent-crude-prices" class="level3 project-card">
+<h3 class="anchored" data-anchor-id="brent-crude-prices">Brent Crude Prices</h3>
+<p>The daily Brent crude oil price from Yahoo Finance, stored in PostgreSQL by a scheduled GitHub Actions job. A Streamlit dashboard shows it in USD, GBP or EUR using the Daily FX Rates table, with KPIs, a written summary and the currency effect.</p>
+<div class="project-links">
+<p><a href="./brent-crude-prices/report.html">Open the report</a></p>
 </div>
 </section>
 <section id="create-date-table" class="level3 project-card">

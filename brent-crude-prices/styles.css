@@ -1,0 +1,37 @@
+/* Responsive images and figures */
+figure,
+.figure {
+  max-width: 100%;
+  width: 100%;
+  margin: 1.5em 0;
+}
+
+figure img,
+.figure img {
+  max-width: 100%;
+  height: auto;
+  width: 100%;
+  display: block;
+}
+
+/* Responsive code blocks */
+.sourceCode,
+pre {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+/* Responsive tables */
+table {
+  max-width: 100%;
+  width: 100%;
+  overflow-x: auto;
+}
+
+/* Ensure content doesn't have fixed widths */
+p,
+li,
+.body-text {
+  max-width: 100%;
+}
+

@@ -1,0 +1,235 @@
+---
+title: "Brent Crude Prices — Project Report"
+subtitle: "The daily Brent price in USD, GBP and EUR, from a free source to a live dashboard"
+author: "Sergio"
+date: 2026-12-17
+format:
+  html:
+    theme: cosmo
+    css: styles.css
+    toc: true
+    toc-location: right
+    page-layout: full
+    max-width: 100%
+    code-fold: false
+    smooth-scroll: true
+---
+
+# Overview
+
+A daily feed of the Brent crude oil price, stored and reported automatically. The loader in [src/brent_prices.py](src/brent_prices.py) gets the Brent front-month future from Yahoo Finance and saves it to a CSV backup and a Neon PostgreSQL table. A Streamlit dashboard reads the table and shows the price in USD, or in GBP or EUR with the rates from my [Daily FX Rates](../daily-fx-rates/report.qmd) project.
+
+**The result:** one clean source of Brent prices, and a dashboard that shows what oil costs in dollars, pounds and euros, and how much of the move came from the exchange rate.
+
+![The Streamlit dashboard: KPI cards, a written summary, the price with its 30-day average, and Brent in USD, GBP and EUR rebased to 100.](images/dashboard.png){fig-alt="Screenshot of the Brent crude oil dashboard in USD for 2026: KPI cards for the latest price, period average, period low and high and 30-day volatility, an In brief summary, a price chart with a 30-day average, and a chart of Brent in USD, GBP and EUR rebased to 100."}
+
+# Why I built it
+
+After the FX rates project, I wanted a second daily feed that could use those rates. Oil is a good example for treasury: it is priced in dollars, but a UK or European company pays for it in pounds or euros. So the same barrel can get cheaper in dollars and more expensive in pounds.
+
+Four questions shaped the work:
+
+| # | Question | Answer |
+|---|---|---|
+| 1 | Where can I get the Brent price for free? | Yahoo Finance has the Brent future (`BZ=F`) with daily history and no key. FRED and the EIA have the spot price for free, but it is a different price and comes two days later. |
+| 2 | Can I show it in GBP and EUR without another source? | Yes. My FX table already has a GBP and EUR rate for every day, so the conversion is one multiplication. |
+| 3 | Do I have to adjust the prices when the contract changes? | No. I use the prices as Yahoo publishes them and explain the gaps in a note (see below). |
+| 4 | How do I make it run by itself? | The same way as the FX project: GitHub Actions runs the script every day and alerts me if it fails. |
+
+# How the workflow runs
+
+```{mermaid}
+%%| fig-cap: "End-to-end flow: get the prices, check them, save the CSV backup, update the database, refresh the dashboard."
+%%| fig-alt: "Yahoo Finance provides the Brent front-month future BZ=F in USD. A Python script runs in GitHub Actions every day at 05:17 UTC. On every run it saves a CSV backup back to GitHub, and on failure it sends a Slack alert. The script upserts the prices into the brent_prices table in Neon PostgreSQL, next to the fx_rates table from the Daily FX Rates pipeline. A Streamlit dashboard reads both tables every morning and shows Brent in USD, GBP or EUR."
+flowchart LR
+  YF["<b>Yahoo Finance</b><br/>Brent front-month<br/>future BZ=F (USD)"] --> PY
+
+  subgraph GHA["<b>GitHub Actions</b> · daily at 05:17 UTC"]
+    PY["<b>Python script</b><br/>gets the history,<br/>checks the prices"]
+    PY -->|every run| CSV["<b>CSV backup</b><br/>saved back to GitHub"]
+    PY -.->|on failure| SLACK["<b>Slack alert</b>"]
+  end
+
+  PY --> DB[("<b>Neon PostgreSQL</b><br/>brent_prices<br/>+ fx_rates")]
+  FX["<b>Daily FX Rates</b><br/>pipeline"] --> DB
+  DB -->|every morning| ST["<b>Streamlit dashboard</b><br/>USD, GBP or EUR"]
+
+  classDef ext fill:#EFEFE8,stroke:#6FA1BF,stroke-width:1.5px,color:#1F3A4D
+  classDef job fill:#FFFFFF,stroke:#6FA1BF,stroke-width:1.5px,color:#1F3A4D
+  classDef store fill:#6FA1BF,stroke:#4A7F9E,stroke-width:1.5px,color:#FFFFFF
+  classDef alert fill:#FDF0E6,stroke:#C8692B,stroke-width:1.5px,color:#7A3A10
+  class YF,FX,ST ext
+  class PY,CSV job
+  class DB store
+  class SLACK alert
+  style GHA fill:#E3EEF5,stroke:#6FA1BF,stroke-width:1.5px,color:#1F3A4D
+  linkStyle default stroke:#4A7F9E,stroke-width:1.5px
+```
+
+1. **Source:** Yahoo Finance provides the daily close of `BZ=F`, the Brent front-month future, in USD per barrel.
+2. **Python script:** runs inside GitHub Actions (`.github/workflows/brent_prices_5am.yml`) every day at 05:17 UTC, or when started by hand. By then the previous day's session in New York is finished. It gets the whole history from 1 January 2025 (about 500 rows in one request), leaves out a session that is not finished yet, and checks the prices before writing anything.
+3. **CSV backup:** saved on every run and committed back to the repository.
+4. **Database:** rows are upserted into the `brent_prices` table in Neon PostgreSQL, with a unique key on the date.
+5. **Dashboard:** the Streamlit app reads `brent_prices` and `fx_rates` and reloads the data every morning at 08:00 UK time.
+
+If any step fails, the run stops without writing partial results and a Slack message is sent.
+
+# Decisions I made
+
+| What I decided | Why |
+|---|---|
+| Yahoo Finance as the source | It is free, needs no key, and has the futures price the market quotes, up to the previous day. The catch is that the API is unofficial, so the Slack alert tells me if it stops working. |
+| The prices as Yahoo publishes them, with no adjustment | An adjusted series needs the prices of expired contracts, which no free source keeps. It would also change past prices into numbers that never traded. |
+| GBP and EUR from my own FX table | No second price source, and the two projects now work together. |
+| History from 1 January 2025 | The same start as the FX table, so every Brent day has a GBP and EUR price. |
+| The whole history on every run | It is only about 500 rows, and any correction on Yahoo's side is picked up. Re-running does not add rows. |
+
+## About the gaps when the contract changes
+
+`BZ=F` always shows the contract closest to expiry (the front month). When it expires, around the end of each month, the series moves to the next contract. The two contracts do not trade at the same price, so the daily change on that day includes the gap between them.
+
+In 2026 the gaps were large. On 30 November the expiring contract closed at $95.66 and the next one at $90.44, a gap of about 5.5%. On 1 December the series showed a fall of 0.9%, while the new contract itself rose 4.8% that day.
+
+What this means for the dashboard:
+
+- **Correct:** the price on every day, the high and low, the average, the change over a month or a year, and the GBP and EUR prices. They all use real prices.
+- **Affected:** the change against the previous day on a roll day, and a little the 30-day volatility. The dashboard explains this in a note next to the chart.
+
+# The Streamlit dashboard
+
+The dashboard is written in Python and kept in this repository with the rest of the project ([app/streamlit_app.py](app/streamlit_app.py)).
+
+- **Currency switch:** USD, GBP or EUR. Every card, chart and sentence follows it.
+- **KPI cards:** latest price (against the previous day and since the start of the period), period average, period low and high, and 30-day volatility.
+- **In brief:** a short summary that updates itself from the numbers. In GBP or EUR it explains how much of the move came from the exchange rate.
+- **Charts:** the price with its 30-day average and the period high and low; Brent in USD, GBP and EUR rebased to 100; and the monthly average.
+- **Period summary:** latest, average, high and low for the three currencies, the change since the start and the currency effect.
+- **Period controls:** quick periods (1M, 3M, YTD, 1Y, All), a date picker and a CSV download of the selected period.
+
+The **currency effect** is the part of the move in GBP or EUR that came from the exchange rate:
+
+> Currency effect = (1 + change in GBP) / (1 + change in USD) − 1
+
+It is positive when the pound or euro lost ground against the dollar, so oil cost more in that currency than the dollar price alone shows.
+
+# How I worked with AI
+
+I used Claude in Visual Studio Code, the same way as in my other projects.
+
+::: {.columns}
+
+::: {.column width="48%"}
+**My part**
+
+- The idea: Brent in USD with a switch to GBP and EUR
+- The choice of source and of no adjustment, after reviewing the options
+- What the dashboard should show: the KPIs, the written summary and the charts
+- Testing the dashboard
+:::
+
+::: {.column width="4%"}
+:::
+
+::: {.column width="48%"}
+**AI's part**
+
+- Finding and testing the free sources, and checking how big the contract gaps are
+- Writing the loader, the workflow, the dashboard and the tests from my instructions
+- Helping me write this report
+:::
+
+:::
+
+# Run it locally
+
+```bash
+pip install -r brent-crude-prices/requirements.txt
+python brent-crude-prices/src/brent_prices.py
+```
+
+The loader needs `DATABASE_URL` in the root `.env`. For the dashboard:
+
+```bash
+pip install -r brent-crude-prices/app/requirements.txt
+streamlit run brent-crude-prices/app/streamlit_app.py
+```
+
+# Outputs
+
+- `brent-crude-prices/data/brent_prices.csv` (columns: `date`, `price_usd`)
+- Neon PostgreSQL (table: `brent_prices`, unique key on `date`)
+
+# Example
+
+Brent in USD, and in GBP and EUR with the same day's FX rate. The latest market days:
+
+```{python}
+import pandas as pd
+import matplotlib.pyplot as plt
+from pathlib import Path
+from IPython.display import display
+
+
+def find(*candidates):
+    """Quarto runs from the project folder; a manual run may start at the repo root."""
+    path = next((Path(c) for c in candidates if Path(c).exists()), None)
+    if path is None:
+        raise FileNotFoundError(f'None of {candidates} found; run the loaders first.')
+    return path
+
+
+brent = pd.read_csv(find('data/brent_prices.csv', 'brent-crude-prices/data/brent_prices.csv'), parse_dates=['date'])
+fx = pd.read_csv(find('../daily-fx-rates/data/fx_rates.csv', 'daily-fx-rates/data/fx_rates.csv'), parse_dates=['date'])
+rates = fx[fx['currency'].isin(['GBP', 'EUR'])].pivot(index='date', columns='currency', values='fx_to_usd')
+
+prices = pd.merge_asof(brent.sort_values('date'), rates.reset_index(), on='date', direction='backward').dropna()
+prices = prices.set_index('date')
+prices = pd.DataFrame({
+    'USD': prices['price_usd'],
+    'GBP': prices['price_usd'] * prices['GBP'],
+    'EUR': prices['price_usd'] * prices['EUR'],
+})
+
+latest = prices.tail(7).copy()
+latest.index = latest.index.strftime('%a %d %b %Y')
+latest.index.name = 'Date'
+display(latest.style.format({'USD': '${:.2f}', 'GBP': '£{:.2f}', 'EUR': '€{:.2f}'}))
+```
+
+This year in the three currencies, each rebased to 100 on the first market day. The gap between the lines is the currency effect:
+
+```{python}
+# Same colour per currency as the Streamlit dashboard.
+colors = {'USD': '#00b894', 'GBP': '#257de0', 'EUR': '#f47230'}
+this_year = prices.loc[str(prices.index.max().year)]
+indexed = this_year / this_year.iloc[0] * 100
+
+fig, ax = plt.subplots(figsize=(10, 3.6))
+for cur, color in colors.items():
+    ax.plot(indexed.index, indexed[cur], color=color, linewidth=1.8)
+# End labels instead of a legend, pushed apart if they are too close.
+ends = indexed.iloc[-1].sort_values(ascending=False)
+gap = (indexed.max().max() - indexed.min().min()) * 0.06
+positions = []
+for value in ends:
+    positions.append(min(value, positions[-1] - gap) if positions else value)
+for (cur, value), y in zip(ends.items(), positions):
+    ax.annotate(f'{cur} {value:.1f}', xy=(indexed.index[-1], y), xytext=(6, 0), textcoords='offset points',
+                va='center', fontsize=9, color='#1F3A4D')
+ax.axhline(100, color='#9AA0A6', linewidth=1)
+ax.set_title(f'Brent this year, rebased to 100 on {this_year.index[0].day} {this_year.index[0]:%b}', fontsize=10, color='#1F3A4D', loc='left')
+ax.grid(axis='y', color='#E3E8EC', linewidth=0.8)
+ax.tick_params(colors='#5B6770', labelsize=8)
+for side in ['top', 'right']:
+    ax.spines[side].set_visible(False)
+for side in ['left', 'bottom']:
+    ax.spines[side].set_color('#C9D1D7')
+ax.xaxis.set_major_formatter(plt.matplotlib.dates.DateFormatter('%b'))
+ax.margins(x=0)
+fig.subplots_adjust(right=0.88)
+plt.show()
+```
+
+# Notes
+
+The loader performs an idempotent upsert: every run sends the whole history, and the unique key on `date` means existing rows are updated, not added again. A price is only stored once its session in New York is finished.

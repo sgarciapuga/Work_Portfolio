@@ -48,6 +48,7 @@ $AllReports = @(
     "fx-prime-brokerage-collateral/report.qmd",
     "treasury-cashflow-simulation/report.qmd",
     "daily-fx-rates/report.qmd",
+    "brent-crude-prices/report.qmd",
     "create-date-table/report.qmd"
 )
 

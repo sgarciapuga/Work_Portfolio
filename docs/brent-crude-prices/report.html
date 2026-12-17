@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Sergio">
+<meta name="dcterms.date" content="2026-12-17">
+
+<title>Brent Crude Prices — Project Report – Professional Portfolio</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-48eea8e06ff06eb442a2daacfce5ac08.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+<script src="../site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="../site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+
+
+<link rel="stylesheet" href="../styles/portfolio.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">Professional Portfolio</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-kyriba-transformation" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Kyriba Transformation</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-kyriba-transformation">    
+        <li>
+    <a class="dropdown-item" href="../kyriba-transformation/report.html">
+ <span class="dropdown-text">Overview</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../kyriba-transformation/accounting/report.html">
+ <span class="dropdown-text">Accounting Deep Dive</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../kyriba-transformation/Case_01_FX_Integration/report.html">
+ <span class="dropdown-text">Case 01: FX Platform Integration</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../kyriba-transformation/Case_02_Payments_Connectivity/report.html">
+ <span class="dropdown-text">Case 02: Payments Connectivity</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../kyriba-transformation/Case_03_Bank_Statements/report.html">
+ <span class="dropdown-text">Case 03: Bank Statements</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../kyriba-transformation/Case_04_Money_Market_Funds/report.html">
+ <span class="dropdown-text">Case 04: Money Market Funds</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link" href="../fx-prime-brokerage-collateral/report.html"> 
+<span class="menu-text">FX Prime Brokerage Collateral</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../treasury-cashflow-simulation/report.html"> 
+<span class="menu-text">Treasury Cashflow Simulation</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../daily-fx-rates/report.html"> 
+<span class="menu-text">Daily FX Rates</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="../brent-crude-prices/report.html" aria-current="page"> 
+<span class="menu-text">Brent Crude Prices</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../create-date-table/report.html"> 
+<span class="menu-text">Create Date Table</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#overview" id="toc-overview" class="nav-link active" data-scroll-target="#overview">Overview</a></li>
+  <li><a href="#why-i-built-it" id="toc-why-i-built-it" class="nav-link" data-scroll-target="#why-i-built-it">Why I built it</a></li>
+  <li><a href="#how-the-workflow-runs" id="toc-how-the-workflow-runs" class="nav-link" data-scroll-target="#how-the-workflow-runs">How the workflow runs</a></li>
+  <li><a href="#decisions-i-made" id="toc-decisions-i-made" class="nav-link" data-scroll-target="#decisions-i-made">Decisions I made</a>
+  <ul class="collapse">
+  <li><a href="#about-the-gaps-when-the-contract-changes" id="toc-about-the-gaps-when-the-contract-changes" class="nav-link" data-scroll-target="#about-the-gaps-when-the-contract-changes">About the gaps when the contract changes</a></li>
+  </ul></li>
+  <li><a href="#the-streamlit-dashboard" id="toc-the-streamlit-dashboard" class="nav-link" data-scroll-target="#the-streamlit-dashboard">The Streamlit dashboard</a></li>
+  <li><a href="#how-i-worked-with-ai" id="toc-how-i-worked-with-ai" class="nav-link" data-scroll-target="#how-i-worked-with-ai">How I worked with AI</a></li>
+  <li><a href="#run-it-locally" id="toc-run-it-locally" class="nav-link" data-scroll-target="#run-it-locally">Run it locally</a></li>
+  <li><a href="#outputs" id="toc-outputs" class="nav-link" data-scroll-target="#outputs">Outputs</a></li>
+  <li><a href="#example" id="toc-example" class="nav-link" data-scroll-target="#example">Example</a></li>
+  <li><a href="#notes" id="toc-notes" class="nav-link" data-scroll-target="#notes">Notes</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content column-page-left" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Brent Crude Prices — Project Report</h1>
+<p class="subtitle lead">The daily Brent price in USD, GBP and EUR, from a free source to a live dashboard</p>
+</div>
+
+
+
+<div class="quarto-title-meta column-page-left">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Sergio </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">December 17, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="overview" class="level1">
+<h1>Overview</h1>
+<p>A daily feed of the Brent crude oil price, stored and reported automatically. The loader in <a href="src/brent_prices.py">src/brent_prices.py</a> gets the Brent front-month future from Yahoo Finance and saves it to a CSV backup and a Neon PostgreSQL table. A Streamlit dashboard reads the table and shows the price in USD, or in GBP or EUR with the rates from my <a href="../daily-fx-rates/report.html">Daily FX Rates</a> project.</p>
+<p><strong>The result:</strong> one clean source of Brent prices, and a dashboard that shows what oil costs in dollars, pounds and euros, and how much of the move came from the exchange rate.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/dashboard.png" class="img-fluid figure-img" alt="Screenshot of the Brent crude oil dashboard in USD for 2026: KPI cards for the latest price, period average, period low and high and 30-day volatility, an In brief summary, a price chart with a 30-day average, and a chart of Brent in USD, GBP and EUR rebased to 100."></p>
+<figcaption>The Streamlit dashboard: KPI cards, a written summary, the price with its 30-day average, and Brent in USD, GBP and EUR rebased to 100.</figcaption>
+</figure>
+</div>
+</section>
+<section id="why-i-built-it" class="level1">
+<h1>Why I built it</h1>
+<p>After the FX rates project, I wanted a second daily feed that could use those rates. Oil is a good example for treasury: it is priced in dollars, but a UK or European company pays for it in pounds or euros. So the same barrel can get cheaper in dollars and more expensive in pounds.</p>
+<p>Four questions shaped the work:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>Question</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Where can I get the Brent price for free?</td>
+<td>Yahoo Finance has the Brent future (<code>BZ=F</code>) with daily history and no key. FRED and the EIA have the spot price for free, but it is a different price and comes two days later.</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Can I show it in GBP and EUR without another source?</td>
+<td>Yes. My FX table already has a GBP and EUR rate for every day, so the conversion is one multiplication.</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Do I have to adjust the prices when the contract changes?</td>
+<td>No.&nbsp;I use the prices as Yahoo publishes them and explain the gaps in a note (see below).</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>How do I make it run by itself?</td>
+<td>The same way as the FX project: GitHub Actions runs the script every day and alerts me if it fails.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="how-the-workflow-runs" class="level1">
+<h1>How the workflow runs</h1>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js" data-fig-alt="Yahoo Finance provides the Brent front-month future BZ=F in USD. A Python script runs in GitHub Actions every day at 05:17 UTC. On every run it saves a CSV backup back to GitHub, and on failure it sends a Slack alert. The script upserts the prices into the brent_prices table in Neon PostgreSQL, next to the fx_rates table from the Daily FX Rates pipeline. A Streamlit dashboard reads both tables every morning and shows Brent in USD, GBP or EUR.">flowchart LR
+  YF["&lt;b&gt;Yahoo Finance&lt;/b&gt;&lt;br/&gt;Brent front-month&lt;br/&gt;future BZ=F (USD)"] --&gt; PY
+
+  subgraph GHA["&lt;b&gt;GitHub Actions&lt;/b&gt; · daily at 05:17 UTC"]
+    PY["&lt;b&gt;Python script&lt;/b&gt;&lt;br/&gt;gets the history,&lt;br/&gt;checks the prices"]
+    PY --&gt;|every run| CSV["&lt;b&gt;CSV backup&lt;/b&gt;&lt;br/&gt;saved back to GitHub"]
+    PY -.-&gt;|on failure| SLACK["&lt;b&gt;Slack alert&lt;/b&gt;"]
+  end
+
+  PY --&gt; DB[("&lt;b&gt;Neon PostgreSQL&lt;/b&gt;&lt;br/&gt;brent_prices&lt;br/&gt;+ fx_rates")]
+  FX["&lt;b&gt;Daily FX Rates&lt;/b&gt;&lt;br/&gt;pipeline"] --&gt; DB
+  DB --&gt;|every morning| ST["&lt;b&gt;Streamlit dashboard&lt;/b&gt;&lt;br/&gt;USD, GBP or EUR"]
+
+  classDef ext fill:#EFEFE8,stroke:#6FA1BF,stroke-width:1.5px,color:#1F3A4D
+  classDef job fill:#FFFFFF,stroke:#6FA1BF,stroke-width:1.5px,color:#1F3A4D
+  classDef store fill:#6FA1BF,stroke:#4A7F9E,stroke-width:1.5px,color:#FFFFFF
+  classDef alert fill:#FDF0E6,stroke:#C8692B,stroke-width:1.5px,color:#7A3A10
+  class YF,FX,ST ext
+  class PY,CSV job
+  class DB store
+  class SLACK alert
+  style GHA fill:#E3EEF5,stroke:#6FA1BF,stroke-width:1.5px,color:#1F3A4D
+  linkStyle default stroke:#4A7F9E,stroke-width:1.5px
+</pre>
+</div>
+<p></p><figcaption> End-to-end flow: get the prices, check them, save the CSV backup, update the database, refresh the dashboard.</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<ol type="1">
+<li><strong>Source:</strong> Yahoo Finance provides the daily close of <code>BZ=F</code>, the Brent front-month future, in USD per barrel.</li>
+<li><strong>Python script:</strong> runs inside GitHub Actions (<code>.github/workflows/brent_prices_5am.yml</code>) every day at 05:17 UTC, or when started by hand. By then the previous day’s session in New York is finished. It gets the whole history from 1 January 2025 (about 500 rows in one request), leaves out a session that is not finished yet, and checks the prices before writing anything.</li>
+<li><strong>CSV backup:</strong> saved on every run and committed back to the repository.</li>
+<li><strong>Database:</strong> rows are upserted into the <code>brent_prices</code> table in Neon PostgreSQL, with a unique key on the date.</li>
+<li><strong>Dashboard:</strong> the Streamlit app reads <code>brent_prices</code> and <code>fx_rates</code> and reloads the data every morning at 08:00 UK time.</li>
+</ol>
+<p>If any step fails, the run stops without writing partial results and a Slack message is sent.</p>
+</section>
+<section id="decisions-i-made" class="level1">
+<h1>Decisions I made</h1>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>What I decided</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Yahoo Finance as the source</td>
+<td>It is free, needs no key, and has the futures price the market quotes, up to the previous day. The catch is that the API is unofficial, so the Slack alert tells me if it stops working.</td>
+</tr>
+<tr class="even">
+<td>The prices as Yahoo publishes them, with no adjustment</td>
+<td>An adjusted series needs the prices of expired contracts, which no free source keeps. It would also change past prices into numbers that never traded.</td>
+</tr>
+<tr class="odd">
+<td>GBP and EUR from my own FX table</td>
+<td>No second price source, and the two projects now work together.</td>
+</tr>
+<tr class="even">
+<td>History from 1 January 2025</td>
+<td>The same start as the FX table, so every Brent day has a GBP and EUR price.</td>
+</tr>
+<tr class="odd">
+<td>The whole history on every run</td>
+<td>It is only about 500 rows, and any correction on Yahoo’s side is picked up. Re-running does not add rows.</td>
+</tr>
+</tbody>
+</table>
+<section id="about-the-gaps-when-the-contract-changes" class="level2">
+<h2 class="anchored" data-anchor-id="about-the-gaps-when-the-contract-changes">About the gaps when the contract changes</h2>
+<p><code>BZ=F</code> always shows the contract closest to expiry (the front month). When it expires, around the end of each month, the series moves to the next contract. The two contracts do not trade at the same price, so the daily change on that day includes the gap between them.</p>
+<p>In 2026 the gaps were large. On 30 November the expiring contract closed at $95.66 and the next one at $90.44, a gap of about 5.5%. On 1 December the series showed a fall of 0.9%, while the new contract itself rose 4.8% that day.</p>
+<p>What this means for the dashboard:</p>
+<ul>
+<li><strong>Correct:</strong> the price on every day, the high and low, the average, the change over a month or a year, and the GBP and EUR prices. They all use real prices.</li>
+<li><strong>Affected:</strong> the change against the previous day on a roll day, and a little the 30-day volatility. The dashboard explains this in a note next to the chart.</li>
+</ul>
+</section>
+</section>
+<section id="the-streamlit-dashboard" class="level1">
+<h1>The Streamlit dashboard</h1>
+<p>The dashboard is written in Python and kept in this repository with the rest of the project (<a href="app/streamlit_app.py">app/streamlit_app.py</a>).</p>
+<ul>
+<li><strong>Currency switch:</strong> USD, GBP or EUR. Every card, chart and sentence follows it.</li>
+<li><strong>KPI cards:</strong> latest price (against the previous day and since the start of the period), period average, period low and high, and 30-day volatility.</li>
+<li><strong>In brief:</strong> a short summary that updates itself from the numbers. In GBP or EUR it explains how much of the move came from the exchange rate.</li>
+<li><strong>Charts:</strong> the price with its 30-day average and the period high and low; Brent in USD, GBP and EUR rebased to 100; and the monthly average.</li>
+<li><strong>Period summary:</strong> latest, average, high and low for the three currencies, the change since the start and the currency effect.</li>
+<li><strong>Period controls:</strong> quick periods (1M, 3M, YTD, 1Y, All), a date picker and a CSV download of the selected period.</li>
+</ul>
+<p>The <strong>currency effect</strong> is the part of the move in GBP or EUR that came from the exchange rate:</p>
+<blockquote class="blockquote">
+<p>Currency effect = (1 + change in GBP) / (1 + change in USD) − 1</p>
+</blockquote>
+<p>It is positive when the pound or euro lost ground against the dollar, so oil cost more in that currency than the dollar price alone shows.</p>
+</section>
+<section id="how-i-worked-with-ai" class="level1">
+<h1>How I worked with AI</h1>
+<p>I used Claude in Visual Studio Code, the same way as in my other projects.</p>
+<div class="columns">
+<div class="column" style="width:48%;">
+<p><strong>My part</strong></p>
+<ul>
+<li>The idea: Brent in USD with a switch to GBP and EUR</li>
+<li>The choice of source and of no adjustment, after reviewing the options</li>
+<li>What the dashboard should show: the KPIs, the written summary and the charts</li>
+<li>Testing the dashboard</li>
+</ul>
+</div><div class="column" style="width:4%;">
+
+</div><div class="column" style="width:48%;">
+<p><strong>AI’s part</strong></p>
+<ul>
+<li>Finding and testing the free sources, and checking how big the contract gaps are</li>
+<li>Writing the loader, the workflow, the dashboard and the tests from my instructions</li>
+<li>Helping me write this report</li>
+</ul>
+</div>
+</div>
+</section>
+<section id="run-it-locally" class="level1">
+<h1>Run it locally</h1>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="at">-r</span> brent-crude-prices/requirements.txt</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> brent-crude-prices/src/brent_prices.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The loader needs <code>DATABASE_URL</code> in the root <code>.env</code>. For the dashboard:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="at">-r</span> brent-crude-prices/app/requirements.txt</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">streamlit</span> run brent-crude-prices/app/streamlit_app.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="outputs" class="level1">
+<h1>Outputs</h1>
+<ul>
+<li><code>brent-crude-prices/data/brent_prices.csv</code> (columns: <code>date</code>, <code>price_usd</code>)</li>
+<li>Neon PostgreSQL (table: <code>brent_prices</code>, unique key on <code>date</code>)</li>
+</ul>
+</section>
+<section id="example" class="level1">
+<h1>Example</h1>
+<p>Brent in USD, and in GBP and EUR with the same day’s FX rate. The latest market days:</p>
+<div id="c19aa272" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> IPython.display <span class="im">import</span> display</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> find(<span class="op">*</span>candidates):</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Quarto runs from the project folder; a manual run may start at the repo root."""</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    path <span class="op">=</span> <span class="bu">next</span>((Path(c) <span class="cf">for</span> c <span class="kw">in</span> candidates <span class="cf">if</span> Path(c).exists()), <span class="va">None</span>)</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> path <span class="kw">is</span> <span class="va">None</span>:</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">FileNotFoundError</span>(<span class="ss">f'None of </span><span class="sc">{</span>candidates<span class="sc">}</span><span class="ss"> found; run the loaders first.'</span>)</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> path</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>brent <span class="op">=</span> pd.read_csv(find(<span class="st">'data/brent_prices.csv'</span>, <span class="st">'brent-crude-prices/data/brent_prices.csv'</span>), parse_dates<span class="op">=</span>[<span class="st">'date'</span>])</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>fx <span class="op">=</span> pd.read_csv(find(<span class="st">'../daily-fx-rates/data/fx_rates.csv'</span>, <span class="st">'daily-fx-rates/data/fx_rates.csv'</span>), parse_dates<span class="op">=</span>[<span class="st">'date'</span>])</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>rates <span class="op">=</span> fx[fx[<span class="st">'currency'</span>].isin([<span class="st">'GBP'</span>, <span class="st">'EUR'</span>])].pivot(index<span class="op">=</span><span class="st">'date'</span>, columns<span class="op">=</span><span class="st">'currency'</span>, values<span class="op">=</span><span class="st">'fx_to_usd'</span>)</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>prices <span class="op">=</span> pd.merge_asof(brent.sort_values(<span class="st">'date'</span>), rates.reset_index(), on<span class="op">=</span><span class="st">'date'</span>, direction<span class="op">=</span><span class="st">'backward'</span>).dropna()</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>prices <span class="op">=</span> prices.set_index(<span class="st">'date'</span>)</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>prices <span class="op">=</span> pd.DataFrame({</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>    <span class="st">'USD'</span>: prices[<span class="st">'price_usd'</span>],</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>    <span class="st">'GBP'</span>: prices[<span class="st">'price_usd'</span>] <span class="op">*</span> prices[<span class="st">'GBP'</span>],</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>    <span class="st">'EUR'</span>: prices[<span class="st">'price_usd'</span>] <span class="op">*</span> prices[<span class="st">'EUR'</span>],</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>latest <span class="op">=</span> prices.tail(<span class="dv">7</span>).copy()</span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>latest.index <span class="op">=</span> latest.index.strftime(<span class="st">'%a </span><span class="sc">%d</span><span class="st"> %b %Y'</span>)</span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>latest.index.name <span class="op">=</span> <span class="st">'Date'</span></span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>display(latest.style.<span class="bu">format</span>({<span class="st">'USD'</span>: <span class="st">'$</span><span class="sc">{:.2f}</span><span class="st">'</span>, <span class="st">'GBP'</span>: <span class="st">'£</span><span class="sc">{:.2f}</span><span class="st">'</span>, <span class="st">'EUR'</span>: <span class="st">'€</span><span class="sc">{:.2f}</span><span class="st">'</span>}))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<style type="text/css">
+</style>
+
+<table id="T_3a7f1" class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th class="blank level0" data-quarto-table-cell-role="th">&nbsp;</th>
+<th id="T_3a7f1_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">USD</th>
+<th id="T_3a7f1_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">GBP</th>
+<th id="T_3a7f1_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">EUR</th>
+</tr>
+<tr class="even">
+<th class="index_name level0" data-quarto-table-cell-role="th">Date</th>
+<th class="blank col0" data-quarto-table-cell-role="th">&nbsp;</th>
+<th class="blank col1" data-quarto-table-cell-role="th">&nbsp;</th>
+<th class="blank col2" data-quarto-table-cell-role="th">&nbsp;</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th id="T_3a7f1_level0_row0" class="row_heading level0 row0" data-quarto-table-cell-role="th">Tue 08 Dec 2026</th>
+<td id="T_3a7f1_row0_col0" class="data row0 col0">$90.75</td>
+<td id="T_3a7f1_row0_col1" class="data row0 col1">£69.86</td>
+<td id="T_3a7f1_row0_col2" class="data row0 col2">€83.67</td>
+</tr>
+<tr class="even">
+<th id="T_3a7f1_level0_row1" class="row_heading level0 row1" data-quarto-table-cell-role="th">Wed 09 Dec 2026</th>
+<td id="T_3a7f1_row1_col0" class="data row1 col0">$89.70</td>
+<td id="T_3a7f1_row1_col1" class="data row1 col1">£68.75</td>
+<td id="T_3a7f1_row1_col2" class="data row1 col2">€82.45</td>
+</tr>
+<tr class="odd">
+<th id="T_3a7f1_level0_row2" class="row_heading level0 row2" data-quarto-table-cell-role="th">Thu 10 Dec 2026</th>
+<td id="T_3a7f1_row2_col0" class="data row2 col0">$90.18</td>
+<td id="T_3a7f1_row2_col1" class="data row2 col1">£69.30</td>
+<td id="T_3a7f1_row2_col2" class="data row2 col2">€83.08</td>
+</tr>
+<tr class="even">
+<th id="T_3a7f1_level0_row3" class="row_heading level0 row3" data-quarto-table-cell-role="th">Fri 11 Dec 2026</th>
+<td id="T_3a7f1_row3_col0" class="data row3 col0">$84.77</td>
+<td id="T_3a7f1_row3_col1" class="data row3 col1">£65.42</td>
+<td id="T_3a7f1_row3_col2" class="data row3 col2">€78.35</td>
+</tr>
+<tr class="odd">
+<th id="T_3a7f1_level0_row4" class="row_heading level0 row4" data-quarto-table-cell-role="th">Mon 14 Dec 2026</th>
+<td id="T_3a7f1_row4_col0" class="data row4 col0">$84.78</td>
+<td id="T_3a7f1_row4_col1" class="data row4 col1">£65.86</td>
+<td id="T_3a7f1_row4_col2" class="data row4 col2">€78.84</td>
+</tr>
+<tr class="even">
+<th id="T_3a7f1_level0_row5" class="row_heading level0 row5" data-quarto-table-cell-role="th">Tue 15 Dec 2026</th>
+<td id="T_3a7f1_row5_col0" class="data row5 col0">$83.17</td>
+<td id="T_3a7f1_row5_col1" class="data row5 col1">£64.85</td>
+<td id="T_3a7f1_row5_col2" class="data row5 col2">€77.49</td>
+</tr>
+<tr class="odd">
+<th id="T_3a7f1_level0_row6" class="row_heading level0 row6" data-quarto-table-cell-role="th">Wed 16 Dec 2026</th>
+<td id="T_3a7f1_row6_col0" class="data row6 col0">$86.18</td>
+<td id="T_3a7f1_row6_col1" class="data row6 col1">£67.54</td>
+<td id="T_3a7f1_row6_col2" class="data row6 col2">€80.51</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>This year in the three currencies, each rebased to 100 on the first market day. The gap between the lines is the currency effect:</p>
+<div id="6141b693" class="cell" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Same colour per currency as the Streamlit dashboard.</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>colors <span class="op">=</span> {<span class="st">'USD'</span>: <span class="st">'#00b894'</span>, <span class="st">'GBP'</span>: <span class="st">'#257de0'</span>, <span class="st">'EUR'</span>: <span class="st">'#f47230'</span>}</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>this_year <span class="op">=</span> prices.loc[<span class="bu">str</span>(prices.index.<span class="bu">max</span>().year)]</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>indexed <span class="op">=</span> this_year <span class="op">/</span> this_year.iloc[<span class="dv">0</span>] <span class="op">*</span> <span class="dv">100</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="fl">3.6</span>))</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> cur, color <span class="kw">in</span> colors.items():</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    ax.plot(indexed.index, indexed[cur], color<span class="op">=</span>color, linewidth<span class="op">=</span><span class="fl">1.8</span>)</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="co"># End labels instead of a legend, pushed apart if they are too close.</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>ends <span class="op">=</span> indexed.iloc[<span class="op">-</span><span class="dv">1</span>].sort_values(ascending<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>gap <span class="op">=</span> (indexed.<span class="bu">max</span>().<span class="bu">max</span>() <span class="op">-</span> indexed.<span class="bu">min</span>().<span class="bu">min</span>()) <span class="op">*</span> <span class="fl">0.06</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>positions <span class="op">=</span> []</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> value <span class="kw">in</span> ends:</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    positions.append(<span class="bu">min</span>(value, positions[<span class="op">-</span><span class="dv">1</span>] <span class="op">-</span> gap) <span class="cf">if</span> positions <span class="cf">else</span> value)</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (cur, value), y <span class="kw">in</span> <span class="bu">zip</span>(ends.items(), positions):</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>    ax.annotate(<span class="ss">f'</span><span class="sc">{</span>cur<span class="sc">}</span><span class="ss"> </span><span class="sc">{</span>value<span class="sc">:.1f}</span><span class="ss">'</span>, xy<span class="op">=</span>(indexed.index[<span class="op">-</span><span class="dv">1</span>], y), xytext<span class="op">=</span>(<span class="dv">6</span>, <span class="dv">0</span>), textcoords<span class="op">=</span><span class="st">'offset points'</span>,</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>                va<span class="op">=</span><span class="st">'center'</span>, fontsize<span class="op">=</span><span class="dv">9</span>, color<span class="op">=</span><span class="st">'#1F3A4D'</span>)</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>ax.axhline(<span class="dv">100</span>, color<span class="op">=</span><span class="st">'#9AA0A6'</span>, linewidth<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="ss">f'Brent this year, rebased to 100 on </span><span class="sc">{</span>this_year<span class="sc">.</span>index[<span class="dv">0</span>]<span class="sc">.</span>day<span class="sc">}</span><span class="ss"> </span><span class="sc">{</span>this_year<span class="sc">.</span>index[<span class="dv">0</span>]<span class="sc">:</span><span class="op">%</span>b<span class="sc">}</span><span class="ss">'</span>, fontsize<span class="op">=</span><span class="dv">10</span>, color<span class="op">=</span><span class="st">'#1F3A4D'</span>, loc<span class="op">=</span><span class="st">'left'</span>)</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>ax.grid(axis<span class="op">=</span><span class="st">'y'</span>, color<span class="op">=</span><span class="st">'#E3E8EC'</span>, linewidth<span class="op">=</span><span class="fl">0.8</span>)</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>ax.tick_params(colors<span class="op">=</span><span class="st">'#5B6770'</span>, labelsize<span class="op">=</span><span class="dv">8</span>)</span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> side <span class="kw">in</span> [<span class="st">'top'</span>, <span class="st">'right'</span>]:</span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>    ax.spines[side].set_visible(<span class="va">False</span>)</span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> side <span class="kw">in</span> [<span class="st">'left'</span>, <span class="st">'bottom'</span>]:</span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>    ax.spines[side].set_color(<span class="st">'#C9D1D7'</span>)</span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>ax.xaxis.set_major_formatter(plt.matplotlib.dates.DateFormatter(<span class="st">'%b'</span>))</span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>ax.margins(x<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>fig.subplots_adjust(right<span class="op">=</span><span class="fl">0.88</span>)</span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="report_files/figure-html/cell-3-output-1.png" width="844" height="324" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="notes" class="level1">
+<h1>Notes</h1>
+<p>The loader performs an idempotent upsert: every run sends the whole history, and the unique key on <code>date</code> means existing rows are updated, not added again. A price is only stored once its session in New York is finished.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+<script src="../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>
