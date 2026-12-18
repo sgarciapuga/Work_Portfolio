@@ -164,7 +164,7 @@ def test_currency_effect_sentence_for_a_weaker_pound():
     text = currency_effect(summary, "GBP")
     assert text.startswith("The pound lost ground against the dollar")
     assert "In USD" not in text
-    assert "made oil dearer" in text
+    assert "made oil more expensive" in text
     assert "currency effect +10.00%" in text
 
 

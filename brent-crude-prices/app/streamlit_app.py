@@ -89,6 +89,7 @@ from hedge import (
 from story import (
     BUYERS,
     CURRENCY_NAMES,
+    comparison_line,
     day,
     hedge_story,
     impact_story,
@@ -726,7 +727,7 @@ def hedge_tab(history, start, end, cur):
                 "Monthly cost range",
                 f'<span class="br-value-small">{money(summary["low"], cur)} – {money(summary["high"], cur)}</span>',
                 f"<span>without: {money(summary['plain_low'], cur)} – {money(summary['plain_high'], cur)}</span>",
-                "The cheapest and dearest month per barrel, with the hedge and without it. "
+                "The lowest and highest monthly cost per barrel, with the hedge and without it. "
                 "A narrower range means a steadier cost: that is what a hedge is for.",
             ),
         ]
@@ -756,19 +757,20 @@ def hedge_tab(history, start, end, cur):
 
         with st.container(border=True, width=SUMMARY_WIDTH):
             section_title(
-                "The choices compared, same policy",
-                "Average cost per barrel over the months, against no hedge, and the cheapest and dearest month. "
-                "The range (dearest minus cheapest) shows how steady each choice kept the cost.",
+                f"With and without the hedge, {month(months.index[0])} to {month(months.index[-1])}",
+                "Each row uses the policy chosen above. Average cost a barrel over the months, its change against "
+                "no hedge, and the lowest and highest monthly cost. The range (highest minus lowest) shows how "
+                "steady the cost was: the narrower, the steadier.",
             )
             compared = compare_cases(months, cases_for(cur))
             table = pd.DataFrame(
                 {
                     "Hedge": [CASE_LABELS[c] for c in compared.index],
-                    "Average cost": [money(v, cur) for v in compared["average"]],
-                    "vs no hedge": [fmt_pct(v) for v in compared["vs_none"]],
-                    "Cheapest month": [money(v, cur) for v in compared["low"]],
-                    "Dearest month": [money(v, cur) for v in compared["high"]],
-                    "Range": [money(v, cur) for v in compared["range"]],
+                    "Average cost a barrel": [money(v, cur) for v in compared["average"]],
+                    "vs no hedge": ["–" if c == "none" else fmt_pct(v) for c, v in compared["vs_none"].items()],
+                    "Lowest month": [money(v, cur) for v in compared["low"]],
+                    "Highest month": [money(v, cur) for v in compared["high"]],
+                    "Range (highest − lowest)": [money(v, cur) for v in compared["range"]],
                 },
                 index=compared.index,
             )
@@ -776,6 +778,8 @@ def hedge_tab(history, start, end, cur):
             colors = [f"color: {DOWN}" if v > 0.00004 else f"color: {UP}" if v < -0.00004 else "" for v in compared["vs_none"]]
             styled = styled.apply(lambda col: colors, subset=["vs no hedge"])
             st.dataframe(styled, hide_index=True, width="stretch")
+            st.markdown(f'<div class="br-impact-line">{comparison_line(compared, case, cur)}</div>',
+                        unsafe_allow_html=True)
 
         with st.expander("Month by month"):
             past = pd.DataFrame(

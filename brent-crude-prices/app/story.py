@@ -58,7 +58,7 @@ def _currency_role(oil_change, currency_gained, name):
     """What the currency did to the move in the oil price (in USD), for someone paying in it."""
     strength = f"the stronger {name}" if currency_gained else f"the weaker {name}"
     if abs(oil_change) < FLAT:
-        return f"{strength} made oil {'cheaper' if currency_gained else 'dearer'}"
+        return f"{strength} made oil {'cheaper' if currency_gained else 'more expensive'}"
     if oil_change < 0:
         role = "made the fall in the oil price even better" if currency_gained else "took away part of the fall in the oil price"
     else:
@@ -70,7 +70,7 @@ def currency_effect(summary, cur, fmt=plain_change, fmt_effect=None):
     """How the exchange rate changed the move for a buyer in GBP or EUR (``cur``).
 
     ``fmt_effect`` shows the currency effect itself (the app colours it by cost:
-    red when positive, as the currency made oil dearer).
+    red when positive, as the currency made oil more expensive).
     """
     fmt_effect = fmt_effect or fmt
     usd = summary.loc["USD", "since_start"]
@@ -207,4 +207,28 @@ def open_story(open_months, today_row, cur):
         f"{open_months.loc[first, 'cover']:.0%} of {month(first)} is already hedged, falling to "
         f"{open_months['cover'].iloc[-1]:.0%} of {month(open_months.index[-1])}. If {levels} at today's levels, "
         f"the hedges in place {effect}."
+    )
+
+
+def comparison_line(compared, case, cur):
+    """One sentence under the comparison table: what the chosen hedge did to the
+    average cost and to the highest and lowest month, against no hedge.
+
+    ``compared`` comes from hedge.compare_cases.
+    """
+    none, hedged = compared.loc["none"], compared.loc[case]
+    change = hedged["average"] - none["average"]
+    if abs(change) < 0.005:
+        average = "left the average cost about the same"
+    else:
+        average = f"{'lowered' if change < 0 else 'raised'} the average cost by {money(abs(change), cur)} a barrel"
+    if abs(hedged["range"] - none["range"]) < 0.005:
+        spread = f"kept the range at {money(none['range'], cur)}"
+    else:
+        moved = "narrowed" if hedged["range"] < none["range"] else "widened"
+        spread = f"{moved} the range from {money(none['range'], cur)} to {money(hedged['range'], cur)}"
+    return (
+        f"The hedge {average} and {spread}: the highest month went from "
+        f"{money(none['high'], cur)} to {money(hedged['high'], cur)}, the lowest from "
+        f"{money(none['low'], cur)} to {money(hedged['low'], cur)}."
     )

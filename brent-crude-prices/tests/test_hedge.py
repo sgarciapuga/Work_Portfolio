@@ -17,7 +17,7 @@ from hedge import (  # noqa: E402
     policy_layers,
     scenario_table,
 )
-from story import hedge_story, open_story, policy_text  # noqa: E402
+from story import comparison_line, hedge_story, open_story, policy_text  # noqa: E402
 
 
 def _prices(rates, usd=80.0, start="2025-01-01", end=None):
@@ -126,6 +126,13 @@ def test_summary_comparison_and_story_when_oil_rises():
     table = compare_cases(months, ["none", "fx", "oil", "both"])
     assert table.loc["none", "vs_none"] == pytest.approx(0)
     assert table.loc["oil", "average"] < table.loc["none", "average"]
+
+    line = comparison_line(table, "oil", "GBP")
+    # A steady climb with a 1-month lag shifts every month down by the same amount: same range.
+    assert line == (
+        "The hedge lowered the average cost by £1.60 a barrel and kept the range at £6.40: "
+        "the highest month went from £64.00 to £62.40, the lowest from £57.60 to £56.00."
+    )
 
     title, sentences = hedge_story(summary, "GBP", "oil", policy_text("same", 1.0, 1))
     assert title == "Hedging the oil price (100% over 1 month) saved £1.60 a barrel"
