@@ -6,33 +6,63 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "app"))
 
-from hedge import hedge_programme, hedge_summary, monthly_costs, months_in_period  # noqa: E402
-from story import hedge_story  # noqa: E402
+from hedge import (  # noqa: E402
+    compare_cases,
+    cover_by_months_ahead,
+    hedge_programme,
+    hedge_summary,
+    monthly_costs,
+    months_in_period,
+    open_hedges,
+    policy_layers,
+    scenario_table,
+)
+from story import hedge_story, open_story, policy_text  # noqa: E402
 
 
-def _prices(month_rates, usd=80.0, start="2025-01-01", end=None):
-    """Market days from ``start``: Brent at ``usd`` (a number), GBP per USD set per month.
+def _prices(rates, usd=80.0, start="2025-01-01", end=None):
+    """Market days from ``start``, every day of a month at that month's values.
 
-    ``month_rates`` maps 'YYYY-MM' to the rate for every day of that month.
+    ``rates`` maps 'YYYY-MM' to GBP per USD; ``usd`` is a number or maps 'YYYY-MM' to Brent in USD.
     """
-    months = sorted(month_rates)
+    months = sorted(rates)
     end = end or pd.Period(months[-1], freq="M").to_timestamp(how="end")
     days = pd.bdate_range(start, end)
-    rate = pd.Series([month_rates[f"{d:%Y-%m}"] for d in days], index=days)
-    return pd.DataFrame({"USD": usd, "GBP": usd * rate, "EUR": usd * 0.85}, index=days)
+    rate = pd.Series([rates[f"{d:%Y-%m}"] for d in days], index=days)
+    brent = pd.Series([usd[f"{d:%Y-%m}"] if isinstance(usd, dict) else usd for d in days], index=days)
+    return pd.DataFrame({"USD": brent, "GBP": brent * rate, "EUR": brent * 0.85})
 
 
-def test_monthly_costs_average_the_month_and_keep_the_month_end_rate():
+def _months(n, start="2025-01"):
+    return [str(p) for p in pd.period_range(start, periods=n, freq="M")]
+
+
+def test_policy_layers():
+    assert policy_layers("declining") == [(12, 0.25), (6, 0.25), (3, 0.25)]
+    same = policy_layers("same", ratio=0.5, horizon=6)
+    assert [k for k, _ in same] == [1, 2, 3, 4, 5, 6]
+    assert sum(w for _, w in same) == pytest.approx(0.5)
+
+
+def test_cover_today_is_a_staircase():
+    assert cover_by_months_ahead(policy_layers("declining")) == pytest.approx([0.75] * 3 + [0.5] * 3 + [0.25] * 6)
+    same = cover_by_months_ahead(policy_layers("same", ratio=0.5, horizon=6))
+    assert same[0] == pytest.approx(0.5)  # next month: all six slices fixed
+    assert same[5] == pytest.approx(0.5 / 6)  # six months ahead: only the first slice
+    assert same[6:] == [0] * 6
+
+
+def test_monthly_costs_average_the_month_and_keep_the_month_end():
     days = pd.bdate_range("2025-01-01", "2025-02-28")
     usd = pd.Series(range(len(days)), index=days, dtype=float) + 70
     rate = pd.Series(0.80, index=days)
     rate.loc["2025-01-31"] = 0.82
     prices = pd.DataFrame({"USD": usd, "GBP": usd * rate, "EUR": usd * 0.9})
-    months = monthly_costs(prices, "GBP")
-    jan = prices.loc["2025-01"]
-    assert months.loc[pd.Period("2025-01"), "usd"] == pytest.approx(jan["USD"].mean())
-    assert months.loc[pd.Period("2025-01"), "unhedged"] == pytest.approx(jan["GBP"].mean())
-    assert months.loc[pd.Period("2025-01"), "month_end_rate"] == pytest.approx(0.82)
+    january = monthly_costs(prices, "GBP").loc[pd.Period("2025-01")]
+    assert january["usd"] == pytest.approx(prices.loc["2025-01", "USD"].mean())
+    assert january["unhedged"] == pytest.approx(prices.loc["2025-01", "GBP"].mean())
+    assert january["month_end_rate"] == pytest.approx(0.82)
+    assert january["month_end_price"] == pytest.approx(prices.loc["2025-01-31", "USD"])
 
 
 def test_monthly_costs_leave_out_a_month_that_is_not_over():
@@ -40,62 +70,92 @@ def test_monthly_costs_leave_out_a_month_that_is_not_over():
     assert list(monthly_costs(prices, "GBP").index.astype(str)) == ["2025-01"]
 
 
-def test_hedge_layers_average_the_month_end_rates_before():
+def test_currency_hedge_uses_the_rates_fixed_before():
     prices = _prices({"2025-01": 0.80, "2025-02": 0.70, "2025-03": 0.75, "2025-04": 0.60})
-    months = hedge_programme(prices, "GBP", ratio=0.5, horizon=2)
-    # The first months do not have two month-ends before them yet.
-    assert list(months.index.astype(str)) == ["2025-03", "2025-04"]
+    months = hedge_programme(prices, "GBP", policy_layers("same", ratio=0.5, horizon=2))
+    assert list(months.index.astype(str)) == ["2025-03", "2025-04"]  # the first months lack slices
     april = months.loc[pd.Period("2025-04")]
-    assert april["hedge_rate"] == pytest.approx((0.70 + 0.75) / 2)
-    # Half the dollars at the hedged rate, half at the market rate of April.
-    assert april["hedged"] == pytest.approx(0.5 * 80 * 0.725 + 0.5 * 80 * 0.60)
-    assert april["result"] == pytest.approx(0.5 * 80 * (0.725 - 0.60))  # the pound gained: the hedge cost money
-    assert april["paid_quote"] == pytest.approx(80 / april["hedged"])
+    # A quarter at March's month-end rate, a quarter at February's, half at April's market rate.
+    assert april["cost_fx"] == pytest.approx(0.25 * 80 * 0.75 + 0.25 * 80 * 0.70 + 0.5 * 80 * 0.60)
+    assert april["cost_oil"] == pytest.approx(april["cost_none"])  # oil price flat: nothing to fix
 
 
-def test_a_flat_rate_gives_a_zero_hedge_result():
-    prices = _prices({f"2025-{m:02d}": 0.8 for m in range(1, 7)})
-    months = hedge_programme(prices, "GBP", ratio=1.0, horizon=3)
-    assert months["result"].abs().max() == pytest.approx(0)
+def test_oil_hedge_fixes_the_price_and_both_fixes_the_cost():
+    usd = {"2025-01": 70.0, "2025-02": 80.0, "2025-03": 90.0}
+    rates = {"2025-01": 0.80, "2025-02": 0.75, "2025-03": 0.70}
+    march = hedge_programme(_prices(rates, usd=usd), "GBP", policy_layers("same", ratio=1.0, horizon=1)).loc[
+        pd.Period("2025-03")
+    ]
+    assert march["cost_none"] == pytest.approx(90 * 0.70)
+    assert march["cost_oil"] == pytest.approx(80 * 0.70)  # February's price, March's rate
+    assert march["cost_fx"] == pytest.approx(90 * 0.75)  # March's price, February's rate
+    assert march["cost_both"] == pytest.approx(80 * 0.75)  # both fixed at February's month-end
+
+
+def test_flat_prices_and_rates_give_no_hedge_result():
+    prices = _prices({month: 0.8 for month in _months(14)})
+    months = hedge_programme(prices, "GBP", policy_layers("declining"))
+    for case in ("fx", "oil", "both"):
+        assert (months[f"cost_{case}"] - months["cost_none"]).abs().max() == pytest.approx(0)
+
+
+def test_in_usd_only_the_oil_price_moves_the_cost():
+    usd = {"2025-01": 70.0, "2025-02": 80.0, "2025-03": 90.0}
+    months = hedge_programme(_prices({m: 0.8 for m in usd}, usd=usd), "USD", policy_layers("same", 1.0, 1))
+    assert months.loc[pd.Period("2025-03"), "cost_oil"] == pytest.approx(80)
+    assert months.loc[pd.Period("2025-03"), "cost_fx"] == pytest.approx(90)
 
 
 def test_months_in_period_keeps_the_months_that_end_inside_it():
-    prices = _prices({f"2025-{m:02d}": 0.8 for m in range(1, 7)})
-    months = hedge_programme(prices, "GBP", ratio=0.5, horizon=1)
-    kept = months_in_period(months, "2025-03-15", "2025-05-31")
-    assert list(kept.index.astype(str)) == ["2025-03", "2025-04", "2025-05"]
+    prices = _prices({month: 0.8 for month in _months(6)})
+    months = hedge_programme(prices, "GBP", policy_layers("same", 0.5, 1))
+    assert list(months_in_period(months, "2025-03-15", "2025-05-31").index.astype(str)) == ["2025-03", "2025-04", "2025-05"]
     assert list(months_in_period(months, "2025-03-01", "2025-05-30").index.astype(str)) == ["2025-03", "2025-04"]
 
 
-def test_hedge_summary_and_story_when_the_pound_weakens():
-    # The pound loses ground every month (more pounds per dollar): rates locked earlier save money.
-    rates = {"2025-01": 0.70, "2025-02": 0.72, "2025-03": 0.74, "2025-04": 0.76, "2025-05": 0.78}
-    months = hedge_programme(_prices(rates), "GBP", ratio=1.0, horizon=1)
-    summary = hedge_summary(months)
-    assert summary["months"] == 4
-    assert summary["result"] == pytest.approx(80 * -0.02)
-    assert summary["months_saved"] == 4
+def test_summary_comparison_and_story_when_oil_rises():
+    # Brent climbs every month: prices fixed earlier save money.
+    usd = {month: 70.0 + 2 * i for i, month in enumerate(_months(6))}
+    prices = _prices({month: 0.8 for month in usd}, usd=usd)
+    months = hedge_programme(prices, "GBP", policy_layers("same", ratio=1.0, horizon=1))
+    summary = hedge_summary(months, "oil")
+    assert summary["months"] == 5
+    assert summary["result"] == pytest.approx(-2 * 0.8)
+    assert summary["months_saved"] == 5
 
-    title, sentences = hedge_story(summary, "GBP", ratio=1.0, horizon=1)
-    assert title == "Hedging 100% of the dollars 1 month ahead saved £1.60 a barrel"
-    assert sentences[0].startswith("From Feb 2025 to May 2025 (4 months) oil cost")
-    assert "saved money in 4 of the 4 months" in sentences[1]
-    assert "The pound lost ground against the dollar" in sentences[2]
-    # A steady trend with a 1-month lag only shifts the rate: the range is not narrower.
-    assert sentences[3].startswith("The rate paid each month stayed between")
+    table = compare_cases(months, ["none", "fx", "oil", "both"])
+    assert table.loc["none", "vs_none"] == pytest.approx(0)
+    assert table.loc["oil", "average"] < table.loc["none", "average"]
 
-
-def test_hedge_story_says_the_cost_was_steadier_when_the_range_narrows():
-    # The rate swings up and down; a 3-month layered hedge averages the swings out.
-    rates = {f"2025-{m:02d}": r for m, r in enumerate([0.80, 0.70, 0.80, 0.70, 0.80, 0.70, 0.80, 0.70], start=1)}
-    summary = hedge_summary(hedge_programme(_prices(rates), "GBP", ratio=1.0, horizon=3))
-    assert summary["paid_high"] - summary["paid_low"] < summary["market_high"] - summary["market_low"]
-    assert hedge_story(summary, "GBP", ratio=1.0, horizon=3)[1][-1].startswith("It made the cost steadier")
+    title, sentences = hedge_story(summary, "GBP", "oil", policy_text("same", 1.0, 1))
+    assert title == "Hedging the oil price (100% over 1 month) saved £1.60 a barrel"
+    assert sentences[0].startswith("From Feb 2025 to Jun 2025 (5 months) oil cost")
+    assert "saved money in 5 of the 5 months" in sentences[0]
 
 
-def test_hedge_story_says_when_the_hedge_added_cost():
-    rates = {"2025-01": 0.80, "2025-02": 0.78, "2025-03": 0.76, "2025-04": 0.74}
-    summary = hedge_summary(hedge_programme(_prices(rates), "GBP", ratio=0.5, horizon=2))
-    title, sentences = hedge_story(summary, "GBP", ratio=0.5, horizon=2)
-    assert title.startswith("Hedging 50% of the dollars 2 months ahead added £")
-    assert "The pound gained on the dollar over these months" in sentences[2]
+def test_open_hedges_follow_the_staircase_and_fix_the_month_end_values():
+    months = _months(24)  # Jan 2025 to Dec 2026, all complete
+    usd = {month: 60.0 + i for i, month in enumerate(months)}
+    prices = _prices({month: 0.8 for month in months}, usd=usd)
+    ahead = open_hedges(prices, "GBP", policy_layers("declining"))
+    assert str(ahead.index[0]) == "2027-01"
+    assert ahead["cover"].tolist() == pytest.approx([0.75] * 3 + [0.5] * 3 + [0.25] * 6)
+    # January 2027: slices fixed at the end of Jan 2026 (12 ahead), Jul 2026 (6) and Oct 2026 (3).
+    assert ahead.iloc[0]["fixed_price"] == pytest.approx((usd["2026-01"] + usd["2026-07"] + usd["2026-10"]) / 3)
+
+
+def test_scenarios_move_less_with_the_hedges_in_place():
+    prices = _prices({month: 0.8 for month in _months(24)})
+    ahead = open_hedges(prices, "GBP", policy_layers("declining"))
+    table = scenario_table(ahead, "both", price=80.0, rate=0.8, cur="GBP", name="pound").set_index("scenario")
+    assert table.loc["Today's levels", "difference"] == pytest.approx(0)
+    # Brent +20%: without a hedge 96 x 0.8; with it 43.75% of the barrels stay at 80 x 0.8.
+    assert table.loc["Brent +20%", "without"] == pytest.approx(76.8)
+    assert table.loc["Brent +20%", "with"] == pytest.approx(0.4375 * 64 + 0.5625 * 76.8)
+    assert "Pound 5% weaker" in table.index
+    usd_rows = scenario_table(ahead, "oil", price=80.0, rate=1.0, cur="USD")["scenario"].tolist()
+    assert usd_rows == ["Today's levels", "Brent +20%", "Brent −20%"]
+
+    sentence = open_story(ahead, table.loc["Brent +20%"], "GBP")
+    assert sentence.startswith("75% of Jan 2027 is already hedged, falling to 25% of Dec 2027.")
+    assert "save £5.60 a barrel" in sentence  # 76.80 - 71.20

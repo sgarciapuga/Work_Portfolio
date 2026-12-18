@@ -20,6 +20,7 @@ from brent_metrics import (  # noqa: E402
     preset_start,
     range_position,
     rebased,
+    rolling_volatility,
     spans_years,
     to_prices,
     volatility,
@@ -254,6 +255,15 @@ def test_period_story_dates_carry_the_year_when_asked():
     title, sentences = period_story(history, history, summary, "USD", year=True)
     assert title.endswith("since 1 Dec 2025")
     assert "2026" in sentences[0]
+
+
+def test_rolling_volatility_matches_the_latest_volatility():
+    rng = np.random.default_rng(1)
+    prices = pd.Series(80 * np.exp(np.cumsum(rng.normal(0, 0.02, 60))), index=pd.bdate_range("2026-01-01", periods=60))
+    rolling = rolling_volatility(prices)
+    assert rolling.iloc[-1] == pytest.approx(volatility(prices))
+    assert rolling.iloc[:10].isna().all()  # fewer than 10 returns
+    assert rolling.iloc[10:].notna().all()
 
 
 def test_rebased_starts_at_100():

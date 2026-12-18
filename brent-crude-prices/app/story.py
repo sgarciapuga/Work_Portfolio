@@ -154,54 +154,57 @@ def month(period):
     return period.strftime("%b %Y")
 
 
-def usd_rate(quote, cur):
-    """'$1.3105 per £'."""
-    return f"${quote:.4f} per {SYMBOLS[cur]}"
-
-
 def _plural(count, word):
     return f"{count} {word}" + ("" if count == 1 else "s")
 
 
-def hedge_story(summary, cur, ratio, horizon, fmt_money=None, fmt_pct=plain_change):
-    """(headline, sentences) for the FX hedge strategy tab.
+HEDGED_THINGS = {"fx": "the currency", "oil": "the oil price", "both": "the oil price and the currency"}
 
-    ``summary`` comes from hedge.hedge_summary. ``fmt_money`` and ``fmt_pct`` show the
-    hedge result (the app colours them by cost: red when the hedge added cost).
+
+def policy_text(policy, ratio=None, horizon=None):
+    """'75/50/25 policy' or '50% over 6 months'."""
+    return "75/50/25 policy" if policy == "declining" else f"{ratio:.0%} over {_plural(horizon, 'month')}"
+
+
+def hedge_story(summary, cur, case, plan, fmt_money=None, fmt_pct=plain_change):
+    """(headline, sentences) for the past months on the Hedge strategy tab.
+
+    ``summary`` comes from hedge.hedge_summary, ``case`` is fx, oil or both and
+    ``plan`` describes the policy (``policy_text``). ``fmt_money`` and ``fmt_pct`` show
+    the hedge result (the app colours them by cost: red when the hedge added cost).
     """
     fmt_money = fmt_money or (lambda value: money(value, cur, sign=True))
-    name = CURRENCY_NAMES[cur]
-    plan = f"Hedging {ratio:.0%} of the dollars {_plural(horizon, 'month')} ahead"
+    lead = f"Hedging {HEDGED_THINGS[case]} ({plan})"
     result = summary["result"]
     if abs(summary["result_pct"]) < FLAT:
-        title = f"{plan} made little difference to the cost"
+        title = f"{lead} made little difference to the average cost"
     else:
-        title = f"{plan} {'saved' if result < 0 else 'added'} {money(abs(result), cur)} a barrel"
+        title = f"{lead} {'saved' if result < 0 else 'added'} {money(abs(result), cur)} a barrel"
 
     count = summary["months"]
-    sentences = [
+    narrower = summary["high"] - summary["low"] < summary["plain_high"] - summary["plain_low"]
+    steadier = "It made the cost steadier: each month cost" if narrower else "Each month cost"
+    return title, [
         f"From {month(summary['first'])} to {month(summary['last'])} ({_plural(count, 'month')}) oil cost "
         f"{money(summary['hedged'], cur)} a barrel on average with the hedge, against "
-        f"{money(summary['unhedged'], cur)} without it: {fmt_money(result)} a barrel ({fmt_pct(summary['result_pct'])}).",
-        f"The rate paid was {usd_rate(summary['paid_quote'], cur)}, against {usd_rate(summary['market_quote'], cur)} "
-        f"at the market, and the hedge saved money in {summary['months_saved']} of the {_plural(count, 'month')}.",
+        f"{money(summary['unhedged'], cur)} without it: {fmt_money(result)} a barrel ({fmt_pct(summary['result_pct'])}), "
+        f"and the hedge saved money in {summary['months_saved']} of the {_plural(count, 'month')}.",
+        f"{steadier} between {money(summary['low'], cur)} and {money(summary['high'], cur)}, against "
+        f"{money(summary['plain_low'], cur)} and {money(summary['plain_high'], cur)} without a hedge.",
     ]
-    # Why, when the trend explains the result: dollars bought ahead are dearer when the
-    # currency then gains, and cheaper when it then loses ground.
-    gained = summary["currency_move"] > 0
-    if gained and result > 0:
-        sentences.append(
-            f"The {name} gained on the dollar over these months, so the rates locked in earlier were worse than the market."
-        )
-    elif not gained and result < 0:
-        sentences.append(
-            f"The {name} lost ground against the dollar over these months, so the rates locked in earlier beat the market."
-        )
-    paid_range = summary["paid_high"] - summary["paid_low"]
-    market_range = summary["market_high"] - summary["market_low"]
-    steadier = "It made the cost steadier: the" if paid_range < market_range else "The"
-    sentences.append(
-        f"{steadier} rate paid each month stayed between ${summary['paid_low']:.4f} and ${summary['paid_high']:.4f}, "
-        f"against ${summary['market_low']:.4f} and ${summary['market_high']:.4f} at the market."
+
+
+def open_story(open_months, today_row, cur):
+    """Two sentences on the hedges already in place for the months ahead."""
+    first = open_months.index[0]
+    difference = today_row["difference"]
+    levels = "Brent stays" if cur == "USD" else "Brent and the exchange rate stay"
+    if abs(difference) < 0.005:
+        effect = "make little difference to the cost"
+    else:
+        effect = f"{'save' if difference < 0 else 'add'} {money(abs(difference), cur)} a barrel on average"
+    return (
+        f"{open_months.loc[first, 'cover']:.0%} of {month(first)} is already hedged, falling to "
+        f"{open_months['cover'].iloc[-1]:.0%} of {month(open_months.index[-1])}. If {levels} at today's levels, "
+        f"the hedges in place {effect}."
     )
-    return title, sentences

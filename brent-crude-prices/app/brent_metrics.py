@@ -104,6 +104,16 @@ def volatility(series, days=VOLATILITY_DAYS):
     return float(returns.std() * np.sqrt(TRADING_DAYS_PER_YEAR))
 
 
+def rolling_volatility(series, days=VOLATILITY_DAYS):
+    """``volatility`` on every day: annualised, over the ``days`` market days up to it.
+
+    Pass the full history and then cut the period, so the first days of a period
+    already look back ``days`` market days. NaN until there are 10 returns.
+    """
+    returns = np.log(series / series.shift(1))
+    return returns.rolling(days, min_periods=10).std() * np.sqrt(TRADING_DAYS_PER_YEAR)
+
+
 def period_summary(prices, history=None):
     """One row per currency: latest, change vs previous day and since start, high,
     low (and their dates), average, 30-day volatility and the currency effect.
