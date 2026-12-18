@@ -112,15 +112,24 @@ def monthly_costs(prices, cur):
 
 def hedge_programme(prices, cur, layers):
     """``monthly_costs`` plus the cost per barrel of each case (cost_none, cost_fx,
-    cost_oil, cost_both) and the share hedged, for the months with all their slices
-    in the data."""
-    months = monthly_costs(prices, cur)
+    cost_oil, cost_both) and the share hedged (cover), from the first month with a
+    slice fixed.
+
+    The programme starts with the data: a slice whose fixing month-end is before the
+    first month of data was never placed, and that share is paid at the market. So
+    the cover builds up over the first months (with 75/50/25, 25% from the fourth
+    month, 50% from the seventh, all 75% from the thirteenth).
+    """
+    months = monthly_costs(prices, cur).dropna(subset=["unhedged"])
     if months.empty:
         return months
-    cover = sum(w for _, w in layers)
-    fx = oil = both = 0.0
+    months = months.reindex(pd.period_range(months.index[0], months.index[-1], freq="M"))
+    cover = fx = oil = both = 0.0
     for k, w in layers:
         price, rate = months["month_end_price"].shift(k), months["month_end_rate"].shift(k)
+        placed = price.notna() & rate.notna()
+        price, rate = price.fillna(0.0), rate.fillna(0.0)
+        cover = cover + w * placed
         fx = fx + w * months["usd"] * rate
         oil = oil + w * price * months["market_rate"]
         both = both + w * price * rate
@@ -130,7 +139,7 @@ def hedge_programme(prices, cur, layers):
     months["cost_oil"] = oil + rest
     months["cost_both"] = both + rest
     months["cover"] = cover
-    return months.dropna()
+    return months.dropna(subset=["unhedged"])[lambda m: m["cover"] > 0]
 
 
 def months_in_period(months, start, end):

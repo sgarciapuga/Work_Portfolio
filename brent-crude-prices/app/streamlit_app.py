@@ -497,15 +497,16 @@ def hedge_cost_chart(months, case, cur):
     x = months.index.to_timestamp()
     symbol = SYMBOLS[cur]
     fig = go.Figure()
-    for name, column, line in (
-        ("Without a hedge", "cost_none", dict(color=REFERENCE_GREY, width=1.5, dash="dash")),
-        ("With the hedge", f"cost_{case}", dict(color=COLORS[cur], width=2)),
+    hedged_share = [f" ({c:.0%} hedged)" for c in months["cover"]]
+    for name, column, line, extra in (
+        ("Without a hedge", "cost_none", dict(color=REFERENCE_GREY, width=1.5, dash="dash"), [""] * len(months)),
+        ("With the hedge", f"cost_{case}", dict(color=COLORS[cur], width=2), hedged_share),
     ):
         fig.add_trace(
             go.Scatter(
                 x=x, y=months[column], name=name, mode="lines+markers", xperiod="M1", xperiodalignment="middle",
-                line=line, marker=dict(size=8, color=line["color"]),
-                hovertemplate=f"{symbol}%{{y:,.2f}}<extra>{name}</extra>",
+                line=line, marker=dict(size=8, color=line["color"]), customdata=extra,
+                hovertemplate=f"{symbol}%{{y:,.2f}}%{{customdata}}<extra>{name}</extra>",
             )
         )
     _top_legend(_month_layout(fig))
@@ -690,24 +691,29 @@ def hedge_tab(history, start, end, cur):
 
     programme = hedge_programme(history, cur, layers)
     months = months_in_period(programme, start, end)
-    complete = monthly_costs(history, cur).dropna()
-    if len(months) and len(months_in_period(complete, start, end).loc[: months.index[0] - 1]):
+    full = sum(w for _, w in layers)
+    building = months[months["cover"] < full - 1e-9]
+    if len(building):
+        complete = programme[programme["cover"] >= full - 1e-9]
+        data_start = monthly_costs(history, cur).dropna(subset=["unhedged"]).index[0]
         intro += (
-            f" The data starts in {month(complete.index[0])}, so the first month with all its slices is "
-            f"{month(months.index[0])}."
+            f" The hedging starts with the data in {month(data_start)}, so the cover builds up: "
+            f"{month(building.index[0])} is {building['cover'].iloc[0]:.0%} hedged"
+            + (f", and from {month(complete.index[0])} every month has all its slices ({full:.0%})." if len(complete) else ".")
         )
     st.markdown(f'<p class="br-hedge-intro">{intro} {info(HEDGE_NOTE)}</p>', unsafe_allow_html=True)
 
     # Past months
     part_title(
         "Past months: what the hedges did",
-        "Each complete month of the selected period, with the slices fixed in the months before it.",
+        "Each complete month of the selected period, with the slices fixed in the months before it. In the "
+        "first months of the data the cover is still building up: the slices not placed yet are paid at the market.",
     )
     if len(months) < 2:
         first = f" With this policy the first one is {month(programme.index[0])}." if len(programme) else ""
         st.info(
             "Pick a longer period: the hedge works month by month and needs at least two complete months "
-            f"with all their slices.{first}"
+            f"with a hedge.{first}"
         )
     else:
         summary = hedge_summary(months, case)
@@ -789,6 +795,7 @@ def hedge_tab(history, start, end, cur):
             past = pd.DataFrame(
                 {
                     "Month": [month(p) for p in months.index],
+                    "Hedged": [f"{v:.0%}" for v in months["cover"]],
                     "Brent (USD)": [money(v, "USD") for v in months["usd"]],
                     **({f"Rate (USD per {symbol})": [f"${1 / v:.4f}" for v in months["market_rate"]]} if cur != "USD" else {}),
                     "Without a hedge": [money(v, cur) for v in months["cost_none"]],

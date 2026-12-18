@@ -74,7 +74,10 @@ def test_monthly_costs_leave_out_a_month_that_is_not_over():
 def test_currency_hedge_uses_the_rates_fixed_before():
     prices = _prices({"2025-01": 0.80, "2025-02": 0.70, "2025-03": 0.75, "2025-04": 0.60})
     months = hedge_programme(prices, "GBP", policy_layers("same", ratio=0.5, horizon=2))
-    assert list(months.index.astype(str)) == ["2025-03", "2025-04"]  # the first months lack slices
+    # Jan has no slice (nothing fixed before the data); Feb has only the one fixed at the end of Jan.
+    assert list(months.index.astype(str)) == ["2025-02", "2025-03", "2025-04"]
+    assert list(months["cover"]) == pytest.approx([0.25, 0.5, 0.5])
+    assert months.loc[pd.Period("2025-02"), "cost_fx"] == pytest.approx(0.25 * 80 * 0.80 + 0.75 * 80 * 0.70)
     april = months.loc[pd.Period("2025-04")]
     # A quarter at March's month-end rate, a quarter at February's, half at April's market rate.
     assert april["cost_fx"] == pytest.approx(0.25 * 80 * 0.75 + 0.25 * 80 * 0.70 + 0.5 * 80 * 0.60)
@@ -175,7 +178,7 @@ def test_currency_line_compares_the_rate_with_brent():
     rates = {m: (0.80 if i < 7 else 0.75) for i, m in enumerate(names)}
     usd = {m: (60.0 if i < 7 else 90.0) for i, m in enumerate(names)}
     layers = policy_layers("declining")
-    months = hedge_programme(_prices(rates, usd), "GBP", layers)
+    months = hedge_programme(_prices(rates, usd), "GBP", layers).loc["2026-01":]
     assert list(months.index.astype(str)) == ["2026-01", "2026-02"]
 
     moves = market_moves(_prices(rates, usd), "GBP", months, layers, "fx")
@@ -190,3 +193,17 @@ def test_currency_line_compares_the_rate_with_brent():
     )
     both = market_moves(_prices(rates, usd), "GBP", months, layers, "both")
     assert currency_line(both, "GBP", "both").endswith(": most of the effect came from the oil hedge.")
+
+
+def test_cover_builds_up_from_the_start_of_the_data():
+    names = _months(14)
+    usd = {m: 60.0 + 2 * i for i, m in enumerate(names)}  # $60 in Jan 2025, +$2 a month
+    months = hedge_programme(_prices({m: 0.8 for m in names}, usd), "USD", policy_layers("declining"))
+    cover = months["cover"]
+    # 75/50/25: the 3-month slice from Apr 2025, the 6-month one from Jul, the 12-month one from Jan 2026.
+    assert str(months.index[0]) == "2025-04"
+    assert cover["2025-04"] == pytest.approx(0.25) and cover["2025-06"] == pytest.approx(0.25)
+    assert cover["2025-07"] == pytest.approx(0.5) and cover["2025-12"] == pytest.approx(0.5)
+    assert cover["2026-01"] == pytest.approx(0.75)
+    # Apr 2025: a quarter fixed at Jan's $60, the rest at April's $66.
+    assert months.loc[pd.Period("2025-04"), "cost_oil"] == pytest.approx(0.25 * 60 + 0.75 * 66)
