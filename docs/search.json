@@ -11,7 +11,7 @@
     "href": "index.html#projects",
     "title": "Professional Portfolio",
     "section": "Projects",
-    "text": "Projects\n\n\nKyriba TMS Transformation\nMy end-to-end Kyriba Treasury Management System work, covering functional design, core data and access setup, banking and trade integrations, ERP and Data Platform connectivity, and post-go-live optimisation.\n\nOpen the report Presentation (PDF) PowerPoint\n\n\nCase studies\n\nCase 01: FX Platform Integration\nCase 02: Payments Connectivity\nCase 03: Bank Statements\nCase 04: Money Market Funds\n\n\n\n\nFX Prime Brokerage Collateral\nA workflow improvement approach for FX prime brokerage collateral management, based on a financial-services use case. The portfolio version uses synthetic data to reproduce the analytical workflow while preserving the structure of the underlying business problem, including new Power BI dashboards for collateral reporting and monitoring.\n\nOpen the report Presentation (PDF) PowerPoint\n\n\n\nTreasury Cashflow Simulation\nSynthetic daily cash movements, internal sweeps, and cash-position reporting persisted to PostgreSQL.\n\nOpen the report\n\n\n\nDaily FX Rates\nDaily FX-rate ingestion from the Frankfurter API with historical backfill, data-quality flags, and PostgreSQL storage. Runs by itself every day through GitHub Actions and feeds a live Streamlit app and a Google Data Studio report, with no manual steps from source to report.\n\nOpen the report Live app Presentation (PDF) PowerPoint\n\n\n\nBrent Crude Prices\nThe daily Brent crude oil price from Yahoo Finance, stored in PostgreSQL by a scheduled GitHub Actions job. A Streamlit dashboard shows it in USD, GBP or EUR using the Daily FX Rates table, with KPIs, a written summary and the currency effect.\n\nOpen the report\n\n\n\nCreate Date Table\nReusable PostgreSQL calendar dimension for reporting and time intelligence.\n\nOpen the report"
+    "text": "Projects\n\n\nKyriba TMS Transformation\nMy end-to-end Kyriba Treasury Management System work, covering functional design, core data and access setup, banking and trade integrations, ERP and Data Platform connectivity, and post-go-live optimisation.\n\nOpen the report Presentation (PDF) PowerPoint\n\n\nCase studies\n\nCase 01: FX Platform Integration\nCase 02: Payments Connectivity\nCase 03: Bank Statements\nCase 04: Money Market Funds\n\n\n\n\nFX Prime Brokerage Collateral\nA workflow improvement approach for FX prime brokerage collateral management, based on a financial-services use case. The portfolio version uses synthetic data to reproduce the analytical workflow while preserving the structure of the underlying business problem, including new Power BI dashboards for collateral reporting and monitoring.\n\nOpen the report Presentation (PDF) PowerPoint\n\n\n\nTreasury Cashflow Simulation\nSynthetic daily cash movements, internal sweeps, and cash-position reporting persisted to PostgreSQL.\n\nOpen the report\n\n\n\nDaily FX Rates\nDaily FX-rate ingestion from the Frankfurter API with historical backfill, data-quality flags, and PostgreSQL storage. Runs by itself every day through GitHub Actions and feeds a live Streamlit app and a Google Data Studio report, with no manual steps from source to report.\n\nOpen the report Live app Presentation (PDF) PowerPoint\n\n\n\nBrent Crude Prices\nThe daily Brent crude oil price from Yahoo Finance, stored in PostgreSQL by a scheduled GitHub Actions job. A live Streamlit dashboard shows it in USD, GBP or EUR using the Daily FX Rates table, with KPIs, a written summary, the currency effect and a hedge strategy with Brent swaps and FX forwards.\n\nOpen the report Live app\n\n\n\nCreate Date Table\nReusable PostgreSQL calendar dimension for reporting and time intelligence.\n\nOpen the report"
   },
   {
     "objectID": "daily-fx-rates/report.html",
@@ -599,7 +599,7 @@
     "href": "brent-crude-prices/report.html",
     "title": "Brent Crude Prices — Project Report",
     "section": "",
-    "text": "A daily feed of the Brent crude oil price, stored and reported automatically. The loader in src/brent_prices.py gets the Brent front-month future from Yahoo Finance and saves it to a CSV backup and a Neon PostgreSQL table. A Streamlit dashboard reads the table and shows the price in USD, or in GBP or EUR with the rates from my Daily FX Rates project.\nThe result: one clean source of Brent prices, and a dashboard that shows what oil costs in dollars, pounds and euros, and how much of the move came from the exchange rate.\n\n\n\nThe Streamlit dashboard in GBP over two years: KPI cards, a written summary, the price with its 30-day average and the currency impact against USD."
+    "text": "A daily feed of the Brent crude oil price, stored and reported automatically. The loader in src/brent_prices.py gets the Brent front-month future from Yahoo Finance and saves it to a CSV backup and a Neon PostgreSQL table. A Streamlit dashboard reads the table and shows the price in USD, or in GBP or EUR with the rates from my Daily FX Rates project.\nThe result: one clean source of Brent prices, and a dashboard that shows what oil costs in dollars, pounds and euros, how much of the move came from the exchange rate, and what a buyer would have paid with a hedge strategy.\n\nLive dashboard (Streamlit)\n\n\n\n\nThe Prices tab of the Streamlit dashboard in GBP over two years: KPI cards, a written summary, the price with its 30-day average and the currency impact against USD."
   },
   {
     "objectID": "brent-crude-prices/report.html#about-the-gaps-when-the-contract-changes",
@@ -614,5 +614,54 @@
     "title": "Brent Crude Prices — Project Report",
     "section": "Currency impact",
     "text": "Currency impact\nBrent is priced in dollars, so a buyer paying in pounds or euros also carries the exchange rate. When their currency gains on the dollar, a fall in oil is even better and a rise hurts less. When it loses ground, it works the other way.\nIn GBP or EUR, the chart next to the price shows two lines: the actual price, and a dashed line with what Brent would have cost at the exchange rate of the first day of the period (only the oil price moving). The gap between them is shaded green where the currency saved money and red where it added cost. Under the chart, the change per barrel is split into the oil price and the currency, and the two add up to the total.\n\n\n\nCurrency impact for GBP over two years: the pound gained on the dollar, so a UK buyer paid less than the dollar price alone shows.\n\n\nThe currency effect in the period summary shows the same thing in %:\n\nCurrency effect = (1 + change in GBP) / (1 + change in USD) − 1\n\nIt is positive when the pound or euro lost ground against the dollar, so oil cost more in that currency than the dollar price alone shows."
+  },
+  {
+    "objectID": "brent-crude-prices/report.html#volatility",
+    "href": "brent-crude-prices/report.html#volatility",
+    "title": "Brent Crude Prices — Project Report",
+    "section": "Volatility",
+    "text": "Volatility\nIn USD, the chart next to the price shows how much Brent was moving: the 30-day volatility, annualised, with the period average and the peak. In 2026 it went above 100% in April, more than twice the period average. That is the kind of move a hedge is there for.\n\n\n\nThe 30-day volatility of Brent in USD over two years, with the period average of 42% and the peak of 106% on 16 April 2026."
+  },
+  {
+    "objectID": "brent-crude-prices/report.html#what-can-be-hedged",
+    "href": "brent-crude-prices/report.html#what-can-be-hedged",
+    "title": "Brent Crude Prices — Project Report",
+    "section": "What can be hedged",
+    "text": "What can be hedged\n\n\n\nHedge\nTool\nWhat it fixes\n\n\n\n\nCurrency only\nFX forwards\nThe exchange rate on the dollars spent\n\n\nOil only\nBrent swaps\nThe dollar price per barrel\n\n\nOil and currency\nBoth\nThe cost per barrel in pounds or euros\n\n\n\nIn USD only the oil hedge applies, as there is no currency to hedge."
+  },
+  {
+    "objectID": "brent-crude-prices/report.html#the-two-policies",
+    "href": "brent-crude-prices/report.html#the-two-policies",
+    "title": "Brent Crude Prices — Project Report",
+    "section": "The two policies",
+    "text": "The two policies\n\n\n\n\n\n\n\n\nPolicy\nHow each month is hedged\nCover today for the months ahead\n\n\n\n\nDeclining (75/50/25), the default\nThree slices of 25%, fixed twelve, six and three months before. The last 25% is paid at the market.\n75% for the next 3 months, 50% for months 4 to 6, 25% for months 7 to 12\n\n\nSame share every month\nA chosen share (25% to 100%) in equal slices, fixed at the end of each of the 1, 3, 6 or 12 months before\nThe full share for the next month, less for the months further away\n\n\n\nBoth policies roll: at every month-end new slices are added for the months ahead. I chose the declining policy as the default because it is easy to explain and a common way companies hedge: more cover for the months that are close and better known, less for the months further away. I looked at trigger levels too (hedging more when the price or rate reaches a target), but they are harder to follow, so I kept them for a future treasury project."
+  },
+  {
+    "objectID": "brent-crude-prices/report.html#how-the-cost-is-calculated",
+    "href": "brent-crude-prices/report.html#how-the-cost-is-calculated",
+    "title": "Brent Crude Prices — Project Report",
+    "section": "How the cost is calculated",
+    "text": "How the cost is calculated\nWithout a hedge, a month’s cost per barrel is the average price of the month. With a hedge, each slice is fixed at the Brent price and the exchange rate of its month-end, and the rest is paid at the month’s average:\n\nCost with the hedge = sum of (slice × fixed price × fixed rate) + (1 − share hedged) × cost at the market\n\nThe currency-only hedge fixes only the rate and the oil-only hedge only the price.\nThe data starts in January 2025, so the hedging starts there too and the cover builds up. With the 75/50/25 policy, April 2025 is 25% hedged, July 2025 is 50% hedged, and every month from January 2026 has all its slices (75%)."
+  },
+  {
+    "objectID": "brent-crude-prices/report.html#past-months-what-the-hedges-did",
+    "href": "brent-crude-prices/report.html#past-months-what-the-hedges-did",
+    "title": "Brent Crude Prices — Project Report",
+    "section": "Past months: what the hedges did",
+    "text": "Past months: what the hedges did\n\n\n\nThe Hedge strategy tab in GBP with the oil and currency hedge and the 75/50/25 policy: KPI cards and the written summary.\n\n\n\n\n\nCost per barrel each month with and without the hedge, and the hedge result each month: red when the hedge added cost, green when it saved money.\n\n\nOn 16 December 2026, for a UK buyer with the oil and currency hedge and the 75/50/25 policy, from April 2025 to November 2026:\n\nThe hedge saved £4.08 a barrel on average (£55.48 against £59.56, −6.86%).\nIt added cost until February 2026 and saved money after. Until then Brent was lower than when the slices were fixed, so the hedge cost a little each month. In March 2026 Brent jumped, and the slices fixed earlier kept the cost down.\nIt made the cost steadier. The range between the highest and lowest month narrowed from £35.71 to £22.26.\nThe currency part made little difference. GBPUSD moved 11% (1.24 to 1.38) while Brent moved 76%, so most of the effect came from the oil hedge.\n\nA red month is not a failure: it means the market moved in the buyer’s favour after the slices were fixed. The point of a hedge is a cost that is known in advance and steadier, not a lower cost every month."
+  },
+  {
+    "objectID": "brent-crude-prices/report.html#next-12-months-the-hedges-in-place",
+    "href": "brent-crude-prices/report.html#next-12-months-the-hedges-in-place",
+    "title": "Brent Crude Prices — Project Report",
+    "section": "Next 12 months: the hedges in place",
+    "text": "Next 12 months: the hedges in place\n\n\n\nThe hedges already in place for the next 12 months and what a barrel would cost in five scenarios.\n\n\nThe second part of the tab shows what is already hedged for the next 12 months and what a barrel would cost in five scenarios: today’s levels, Brent 20% higher or lower, and the pound or euro 5% weaker or stronger. The fixed slices never change. The values move every day with the market, and new slices are added at each month-end, so the dashboard updates the results by itself."
+  },
+  {
+    "objectID": "brent-crude-prices/report.html#simplifications",
+    "href": "brent-crude-prices/report.html#simplifications",
+    "title": "Brent Crude Prices — Project Report",
+    "section": "Simplifications",
+    "text": "Simplifications\nI kept the model simple on purpose, with no extra data:\n\nBrent swaps are priced at the front-month price and FX forwards at the spot rate of the day each slice is fixed. There is no forward curve and no interest-rate points.\nThe volume and the dollar amount are known in advance (a perfect forecast).\nNo costs, credit lines or collateral."
   }
 ]

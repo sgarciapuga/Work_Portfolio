@@ -23,7 +23,7 @@ The portfolio is published as a Quarto website. The landing page is [index.qmd](
 - **FX Prime Brokerage Collateral** — a reproducible Python pipeline generating synthetic FX portfolio, limits, mark-to-market and collateral datasets, connected to a Power BI dashboard.
 - **Treasury Cashflow Simulation** — synthetic daily cash movements, internal sweeps, and cash-position reporting persisted to PostgreSQL.
 - **Daily FX Rates** — daily FX-rate ingestion from the Frankfurter API with historical backfill, data-quality flags, and PostgreSQL storage, shown in a [live Streamlit app](https://fx-rates-sergio.streamlit.app).
-- **Brent Crude Prices** — the daily Brent crude oil price (front-month future) from Yahoo Finance, stored in PostgreSQL and shown in a Streamlit dashboard in USD, GBP or EUR using the Daily FX Rates table.
+- **Brent Crude Prices** — the daily Brent crude oil price (front-month future) from Yahoo Finance, stored in PostgreSQL and shown in a [live Streamlit dashboard](https://brent-crude-sergio.streamlit.app) in USD, GBP or EUR using the Daily FX Rates table, with a hedge strategy (Brent swaps and FX forwards).
 - **Create Date Table** — a reusable PostgreSQL calendar dimension for reporting and time intelligence.
 
 Each project folder has its own README with setup and run instructions specific to that project.

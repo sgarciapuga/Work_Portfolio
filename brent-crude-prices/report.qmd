@@ -1,8 +1,8 @@
 ---
 title: "Brent Crude Prices — Project Report"
-subtitle: "The daily Brent price in USD, GBP and EUR, from a free source to a live dashboard"
+subtitle: "The daily Brent price in USD, GBP and EUR, and a hedge strategy, from a free source to a live dashboard"
 author: "Sergio"
-date: 2026-12-17
+date: 2026-12-18
 format:
   html:
     theme: cosmo
@@ -19,9 +19,11 @@ format:
 
 A daily feed of the Brent crude oil price, stored and reported automatically. The loader in [src/brent_prices.py](src/brent_prices.py) gets the Brent front-month future from Yahoo Finance and saves it to a CSV backup and a Neon PostgreSQL table. A Streamlit dashboard reads the table and shows the price in USD, or in GBP or EUR with the rates from my [Daily FX Rates](../daily-fx-rates/report.qmd) project.
 
-**The result:** one clean source of Brent prices, and a dashboard that shows what oil costs in dollars, pounds and euros, and how much of the move came from the exchange rate.
+**The result:** one clean source of Brent prices, and a dashboard that shows what oil costs in dollars, pounds and euros, how much of the move came from the exchange rate, and what a buyer would have paid with a hedge strategy.
 
-![The Streamlit dashboard in GBP over two years: KPI cards, a written summary, the price with its 30-day average and the currency impact against USD.](images/dashboard.png){fig-alt="Screenshot of the Brent crude oil dashboard in GBP from 2 January 2025 to 16 December 2026: a currency switch, quick periods with 2Y selected, KPI cards for the latest price, period average, period low and high and 30-day volatility, an In brief summary, the price chart with its 30-day average and, next to it, the currency impact of GBP against USD."}
+- [Live dashboard (Streamlit)](https://brent-crude-sergio.streamlit.app){target="_blank"}
+
+![The Prices tab of the Streamlit dashboard in GBP over two years: KPI cards, a written summary, the price with its 30-day average and the currency impact against USD.](images/dashboard.png){fig-alt="Screenshot of the Brent crude oil dashboard in GBP from 2 January 2025 to 16 December 2026: a currency switch, quick periods with 2Y selected, three tabs (Prices, Hedge strategy, How hedging works), KPI cards for the latest price, period average, period low and high and 30-day volatility, an In brief summary, the price chart with its 30-day average and, next to it, the currency impact of GBP against USD."}
 
 # Why I built it
 
@@ -35,6 +37,7 @@ Four questions shaped the work:
 | 2 | Can I show it in GBP and EUR without another source? | Yes. My FX table already has a GBP and EUR rate for every day, so the conversion is one multiplication. |
 | 3 | Do I have to adjust the prices when the contract changes? | No. I use the prices as Yahoo publishes them and explain the gaps in a note (see below). |
 | 4 | How do I make it run by itself? | The same way as the FX project: GitHub Actions runs the script every day and alerts me if it fails. |
+| 5 | How would a buyer protect this cost? | With a hedge strategy: Brent swaps for the oil price and FX forwards for the currency, fixed in slices before each month. The dashboard shows what that would have cost and what is already hedged for the next 12 months. |
 
 # How the workflow runs
 
@@ -97,14 +100,28 @@ What this means for the dashboard:
 
 # The Streamlit dashboard
 
-The dashboard is written in Python and kept in this repository with the rest of the project ([app/streamlit_app.py](app/streamlit_app.py)).
+The [dashboard](https://brent-crude-sergio.streamlit.app){target="_blank"} is written in Python and kept in this repository with the rest of the project ([app/streamlit_app.py](app/streamlit_app.py)). It is hosted for free on Streamlit Community Cloud, so anyone with the link can open it.
 
-- **Currency switch:** USD, GBP or EUR. Every card, chart and sentence follows it.
+It has three tabs:
+
+- **Prices:** what Brent costs and how it moved (this section).
+- **Hedge strategy:** what a buyer would have paid with a hedge, and what is already hedged for the next 12 months (see [The hedge strategy](#the-hedge-strategy)).
+- **How hedging works:** a plain explanation of the two risks, the two tools and the two policies, for someone who has never hedged.
+
+On the Prices tab:
+
+- **Currency switch:** USD, GBP or EUR. Every card, chart and sentence follows it, on all three tabs.
 - **KPI cards:** latest price (against the previous day and since the start of the period), period average, period low and high, and 30-day volatility.
-- **In brief:** a short summary that updates itself from the numbers. In GBP or EUR it explains how much of the move came from the exchange rate.
-- **Two charts side by side:** the price with its 30-day average and the period high and low, and next to it Brent in USD, GBP and EUR rebased to 100 (in USD) or the currency impact against USD (in GBP or EUR, see below).
+- **In brief:** a short summary that updates itself from the numbers. In GBP or EUR it explains how much of the move came from the exchange rate. In USD it stays in dollars.
+- **Two charts side by side:** the price with its 30-day average and the period high and low, and next to it the 30-day volatility (in USD) or the currency impact against USD (in GBP or EUR, see below).
 - **Period summary:** latest, average, high and low for the three currencies, the change since the start and the currency effect.
 - **Period controls:** quick periods (1M, 3M, YTD, 1Y, 2Y, All; 2 years by default), a date picker and a CSV download of the selected period.
+
+## Volatility
+
+In USD, the chart next to the price shows how much Brent was moving: the 30-day volatility, annualised, with the period average and the peak. In 2026 it went above 100% in April, more than twice the period average. That is the kind of move a hedge is there for.
+
+![The 30-day volatility of Brent in USD over two years, with the period average of 42% and the peak of 106% on 16 April 2026.](images/volatility.png){fig-alt="Line chart titled How much Brent was moving: 30-day volatility (annualised). It moves between 20% and 45% in 2025, rises sharply from March 2026 to a peak of 106% on 16 April 2026, falls back to around 40% in summer, rises to about 67% in August and ends at 47%. A dashed line shows the period average of 42%."}
 
 ## Currency impact
 
@@ -120,6 +137,68 @@ The **currency effect** in the period summary shows the same thing in %:
 
 It is positive when the pound or euro lost ground against the dollar, so oil cost more in that currency than the dollar price alone shows.
 
+# The hedge strategy
+
+Once the dashboard showed what oil costs in pounds and euros, the next question was how a buyer would protect that cost. The Hedge strategy tab answers it with a simple model: a buyer that buys Brent every market day hedges each month in advance.
+
+## What can be hedged
+
+| Hedge | Tool | What it fixes |
+|---|---|---|
+| Currency only | FX forwards | The exchange rate on the dollars spent |
+| Oil only | Brent swaps | The dollar price per barrel |
+| Oil and currency | Both | The cost per barrel in pounds or euros |
+
+In USD only the oil hedge applies, as there is no currency to hedge.
+
+## The two policies
+
+| Policy | How each month is hedged | Cover today for the months ahead |
+|---|---|---|
+| **Declining (75/50/25)**, the default | Three slices of 25%, fixed twelve, six and three months before. The last 25% is paid at the market. | 75% for the next 3 months, 50% for months 4 to 6, 25% for months 7 to 12 |
+| **Same share every month** | A chosen share (25% to 100%) in equal slices, fixed at the end of each of the 1, 3, 6 or 12 months before | The full share for the next month, less for the months further away |
+
+Both policies roll: at every month-end new slices are added for the months ahead. I chose the declining policy as the default because it is easy to explain and a common way companies hedge: more cover for the months that are close and better known, less for the months further away. I looked at trigger levels too (hedging more when the price or rate reaches a target), but they are harder to follow, so I kept them for a future treasury project.
+
+## How the cost is calculated
+
+Without a hedge, a month's cost per barrel is the average price of the month. With a hedge, each slice is fixed at the Brent price and the exchange rate of its month-end, and the rest is paid at the month's average:
+
+> Cost with the hedge = sum of (slice × fixed price × fixed rate) + (1 − share hedged) × cost at the market
+
+The currency-only hedge fixes only the rate and the oil-only hedge only the price.
+
+The data starts in January 2025, so the hedging starts there too and the cover builds up. With the 75/50/25 policy, April 2025 is 25% hedged, July 2025 is 50% hedged, and every month from January 2026 has all its slices (75%).
+
+## Past months: what the hedges did
+
+![The Hedge strategy tab in GBP with the oil and currency hedge and the 75/50/25 policy: KPI cards and the written summary.](images/hedge.png){fig-alt="The Hedge strategy tab in GBP. Controls for the hedge (Currency only, Oil only, Oil and currency selected) and the policy (Declining 75/50/25 selected), a short explanation, and KPI cards: cost per barrel with the hedge 55.48 pounds against 59.56 without it, hedge result minus 4.08 pounds a barrel (minus 6.86%), monthly cost range 47.42 to 69.68 pounds against 46.04 to 81.75 without. An In brief card summarises the result from April 2025 to November 2026."}
+
+![Cost per barrel each month with and without the hedge, and the hedge result each month: red when the hedge added cost, green when it saved money.](images/hedge_charts.png){fig-alt="Two charts. On the left, the cost per barrel each month in pounds from April 2025 to November 2026: without a hedge (grey dashed) and with the hedge (blue). The hedged line is slightly above in 2025 and well below in 2026, when the price without a hedge jumps to 75 to 82 pounds. On the right, the hedge result each month: small red bars from April 2025 to February 2026, then large green bars, down to minus 20 pounds in April 2026."}
+
+On 16 December 2026, for a UK buyer with the oil and currency hedge and the 75/50/25 policy, from April 2025 to November 2026:
+
+- **The hedge saved £4.08 a barrel on average** (£55.48 against £59.56, −6.86%).
+- **It added cost until February 2026 and saved money after.** Until then Brent was lower than when the slices were fixed, so the hedge cost a little each month. In March 2026 Brent jumped, and the slices fixed earlier kept the cost down.
+- **It made the cost steadier.** The range between the highest and lowest month narrowed from £35.71 to £22.26.
+- **The currency part made little difference.** GBPUSD moved 11% (1.24 to 1.38) while Brent moved 76%, so most of the effect came from the oil hedge.
+
+A red month is not a failure: it means the market moved in the buyer's favour after the slices were fixed. The point of a hedge is a cost that is known in advance and steadier, not a lower cost every month.
+
+## Next 12 months: the hedges in place
+
+![The hedges already in place for the next 12 months and what a barrel would cost in five scenarios.](images/hedge_ahead.png){fig-alt="Left: a bar chart of the share of each month already hedged, 75% for December 2026 to February 2027, 50% for March to May 2027 and 25% for June to November 2027. Right: a table of what a barrel would cost on average over the next 12 months in five scenarios (today's levels, Brent plus and minus 20%, pound 5% weaker and stronger), without a hedge and with the hedges, and the difference. With the hedges the cost moves less between scenarios."}
+
+The second part of the tab shows what is already hedged for the next 12 months and what a barrel would cost in five scenarios: today's levels, Brent 20% higher or lower, and the pound or euro 5% weaker or stronger. The fixed slices never change. The values move every day with the market, and new slices are added at each month-end, so the dashboard updates the results by itself.
+
+## Simplifications
+
+I kept the model simple on purpose, with no extra data:
+
+- Brent swaps are priced at the front-month price and FX forwards at the spot rate of the day each slice is fixed. There is no forward curve and no interest-rate points.
+- The volume and the dollar amount are known in advance (a perfect forecast).
+- No costs, credit lines or collateral.
+
 # How I worked with AI
 
 I used Claude in Visual Studio Code, the same way as in my other projects.
@@ -132,7 +211,8 @@ I used Claude in Visual Studio Code, the same way as in my other projects.
 - The idea: Brent in USD with a switch to GBP and EUR
 - The choice of source and of no adjustment, after reviewing the options
 - What the dashboard should show: the KPIs, the written summary and the charts
-- Testing the dashboard
+- The idea of linking the dashboard to a hedge strategy, and the choice of a declining policy as the easiest to understand
+- Testing the dashboard and the hedge results, and asking for changes where the wording or the numbers did not make sense to me
 :::
 
 ::: {.column width="4%"}
@@ -142,7 +222,8 @@ I used Claude in Visual Studio Code, the same way as in my other projects.
 **AI's part**
 
 - Finding and testing the free sources, and checking how big the contract gaps are
-- Writing the loader, the workflow, the dashboard and the tests from my instructions
+- Writing the loader, the workflow, the dashboard, the hedge model and the tests from my instructions
+- Explaining how hedging works, with a study document and worked examples
 - Helping me write this report
 :::
 
@@ -243,6 +324,34 @@ for side in ['left', 'bottom']:
 ax.xaxis.set_major_formatter(plt.matplotlib.dates.DateFormatter('%b %Y'))
 ax.margins(x=0)
 plt.show()
+```
+
+The hedge results for a UK buyer with the 75/50/25 policy, calculated with the same code as the dashboard ([app/hedge.py](app/hedge.py)), over every month with a hedge:
+
+```{python}
+import sys
+
+sys.path.insert(0, str(find('app', 'brent-crude-prices/app')))
+from hedge import CASE_LABELS, compare_cases, hedge_programme, policy_layers
+
+months = hedge_programme(prices, 'GBP', policy_layers('declining'))
+compared = compare_cases(months, ['none', 'fx', 'oil', 'both'])
+first, last = months.index[0], months.index[-1]
+table = pd.DataFrame({
+    'Hedge': [CASE_LABELS[case] for case in compared.index],
+    'Average cost a barrel': compared['average'],
+    'vs no hedge': compared['vs_none'],
+    'Lowest month': compared['low'],
+    'Highest month': compared['high'],
+    'Range (highest − lowest)': compared['range'],
+})
+money = '£{:.2f}'.format
+display(
+    table.style.hide(axis='index')
+    .format({'vs no hedge': lambda v: '–' if abs(v) < 1e-9 else f'{v:+.2%}',
+             **{c: money for c in table.columns if c not in ('Hedge', 'vs no hedge')}})
+    .set_caption(f'Brent for a UK buyer, 75/50/25 policy, {first:%b %Y} to {last:%b %Y}')
+)
 ```
 
 # Notes

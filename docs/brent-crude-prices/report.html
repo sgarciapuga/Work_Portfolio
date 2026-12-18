@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Sergio">
-<meta name="dcterms.date" content="2026-12-17">
+<meta name="dcterms.date" content="2026-12-18">
 
 <title>Brent Crude Prices — Project Report – Professional Portfolio</title>
 <style>
@@ -221,7 +221,17 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   </ul></li>
   <li><a href="#the-streamlit-dashboard" id="toc-the-streamlit-dashboard" class="nav-link" data-scroll-target="#the-streamlit-dashboard">The Streamlit dashboard</a>
   <ul class="collapse">
+  <li><a href="#volatility" id="toc-volatility" class="nav-link" data-scroll-target="#volatility">Volatility</a></li>
   <li><a href="#currency-impact" id="toc-currency-impact" class="nav-link" data-scroll-target="#currency-impact">Currency impact</a></li>
+  </ul></li>
+  <li><a href="#the-hedge-strategy" id="toc-the-hedge-strategy" class="nav-link" data-scroll-target="#the-hedge-strategy">The hedge strategy</a>
+  <ul class="collapse">
+  <li><a href="#what-can-be-hedged" id="toc-what-can-be-hedged" class="nav-link" data-scroll-target="#what-can-be-hedged">What can be hedged</a></li>
+  <li><a href="#the-two-policies" id="toc-the-two-policies" class="nav-link" data-scroll-target="#the-two-policies">The two policies</a></li>
+  <li><a href="#how-the-cost-is-calculated" id="toc-how-the-cost-is-calculated" class="nav-link" data-scroll-target="#how-the-cost-is-calculated">How the cost is calculated</a></li>
+  <li><a href="#past-months-what-the-hedges-did" id="toc-past-months-what-the-hedges-did" class="nav-link" data-scroll-target="#past-months-what-the-hedges-did">Past months: what the hedges did</a></li>
+  <li><a href="#next-12-months-the-hedges-in-place" id="toc-next-12-months-the-hedges-in-place" class="nav-link" data-scroll-target="#next-12-months-the-hedges-in-place">Next 12 months: the hedges in place</a></li>
+  <li><a href="#simplifications" id="toc-simplifications" class="nav-link" data-scroll-target="#simplifications">Simplifications</a></li>
   </ul></li>
   <li><a href="#how-i-worked-with-ai" id="toc-how-i-worked-with-ai" class="nav-link" data-scroll-target="#how-i-worked-with-ai">How I worked with AI</a></li>
   <li><a href="#run-it-locally" id="toc-run-it-locally" class="nav-link" data-scroll-target="#run-it-locally">Run it locally</a></li>
@@ -237,7 +247,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
 <h1 class="title">Brent Crude Prices — Project Report</h1>
-<p class="subtitle lead">The daily Brent price in USD, GBP and EUR, from a free source to a live dashboard</p>
+<p class="subtitle lead">The daily Brent price in USD, GBP and EUR, and a hedge strategy, from a free source to a live dashboard</p>
 </div>
 
 
@@ -254,7 +264,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 17, 2026</p>
+      <p class="date">December 18, 2026</p>
     </div>
   </div>
   
@@ -269,11 +279,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="overview" class="level1">
 <h1>Overview</h1>
 <p>A daily feed of the Brent crude oil price, stored and reported automatically. The loader in <a href="src/brent_prices.py">src/brent_prices.py</a> gets the Brent front-month future from Yahoo Finance and saves it to a CSV backup and a Neon PostgreSQL table. A Streamlit dashboard reads the table and shows the price in USD, or in GBP or EUR with the rates from my <a href="../daily-fx-rates/report.html">Daily FX Rates</a> project.</p>
-<p><strong>The result:</strong> one clean source of Brent prices, and a dashboard that shows what oil costs in dollars, pounds and euros, and how much of the move came from the exchange rate.</p>
+<p><strong>The result:</strong> one clean source of Brent prices, and a dashboard that shows what oil costs in dollars, pounds and euros, how much of the move came from the exchange rate, and what a buyer would have paid with a hedge strategy.</p>
+<ul>
+<li><a href="https://brent-crude-sergio.streamlit.app" target="_blank">Live dashboard (Streamlit)</a></li>
+</ul>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/dashboard.png" class="img-fluid figure-img" alt="Screenshot of the Brent crude oil dashboard in GBP from 2 January 2025 to 16 December 2026: a currency switch, quick periods with 2Y selected, KPI cards for the latest price, period average, period low and high and 30-day volatility, an In brief summary, the price chart with its 30-day average and, next to it, the currency impact of GBP against USD."></p>
-<figcaption>The Streamlit dashboard in GBP over two years: KPI cards, a written summary, the price with its 30-day average and the currency impact against USD.</figcaption>
+<p><img src="images/dashboard.png" class="img-fluid figure-img" alt="Screenshot of the Brent crude oil dashboard in GBP from 2 January 2025 to 16 December 2026: a currency switch, quick periods with 2Y selected, three tabs (Prices, Hedge strategy, How hedging works), KPI cards for the latest price, period average, period low and high and 30-day volatility, an In brief summary, the price chart with its 30-day average and, next to it, the currency impact of GBP against USD."></p>
+<figcaption>The Prices tab of the Streamlit dashboard in GBP over two years: KPI cards, a written summary, the price with its 30-day average and the currency impact against USD.</figcaption>
 </figure>
 </div>
 </section>
@@ -314,6 +327,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>4</td>
 <td>How do I make it run by itself?</td>
 <td>The same way as the FX project: GitHub Actions runs the script every day and alerts me if it fails.</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>How would a buyer protect this cost?</td>
+<td>With a hedge strategy: Brent swaps for the oil price and FX forwards for the currency, fixed in slices before each month. The dashboard shows what that would have cost and what is already hedged for the next 12 months.</td>
 </tr>
 </tbody>
 </table>
@@ -413,15 +431,32 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="the-streamlit-dashboard" class="level1">
 <h1>The Streamlit dashboard</h1>
-<p>The dashboard is written in Python and kept in this repository with the rest of the project (<a href="app/streamlit_app.py">app/streamlit_app.py</a>).</p>
+<p>The <a href="https://brent-crude-sergio.streamlit.app" target="_blank">dashboard</a> is written in Python and kept in this repository with the rest of the project (<a href="app/streamlit_app.py">app/streamlit_app.py</a>). It is hosted for free on Streamlit Community Cloud, so anyone with the link can open it.</p>
+<p>It has three tabs:</p>
 <ul>
-<li><strong>Currency switch:</strong> USD, GBP or EUR. Every card, chart and sentence follows it.</li>
+<li><strong>Prices:</strong> what Brent costs and how it moved (this section).</li>
+<li><strong>Hedge strategy:</strong> what a buyer would have paid with a hedge, and what is already hedged for the next 12 months (see <a href="#the-hedge-strategy">The hedge strategy</a>).</li>
+<li><strong>How hedging works:</strong> a plain explanation of the two risks, the two tools and the two policies, for someone who has never hedged.</li>
+</ul>
+<p>On the Prices tab:</p>
+<ul>
+<li><strong>Currency switch:</strong> USD, GBP or EUR. Every card, chart and sentence follows it, on all three tabs.</li>
 <li><strong>KPI cards:</strong> latest price (against the previous day and since the start of the period), period average, period low and high, and 30-day volatility.</li>
-<li><strong>In brief:</strong> a short summary that updates itself from the numbers. In GBP or EUR it explains how much of the move came from the exchange rate.</li>
-<li><strong>Two charts side by side:</strong> the price with its 30-day average and the period high and low, and next to it Brent in USD, GBP and EUR rebased to 100 (in USD) or the currency impact against USD (in GBP or EUR, see below).</li>
+<li><strong>In brief:</strong> a short summary that updates itself from the numbers. In GBP or EUR it explains how much of the move came from the exchange rate. In USD it stays in dollars.</li>
+<li><strong>Two charts side by side:</strong> the price with its 30-day average and the period high and low, and next to it the 30-day volatility (in USD) or the currency impact against USD (in GBP or EUR, see below).</li>
 <li><strong>Period summary:</strong> latest, average, high and low for the three currencies, the change since the start and the currency effect.</li>
 <li><strong>Period controls:</strong> quick periods (1M, 3M, YTD, 1Y, 2Y, All; 2 years by default), a date picker and a CSV download of the selected period.</li>
 </ul>
+<section id="volatility" class="level2">
+<h2 class="anchored" data-anchor-id="volatility">Volatility</h2>
+<p>In USD, the chart next to the price shows how much Brent was moving: the 30-day volatility, annualised, with the period average and the peak. In 2026 it went above 100% in April, more than twice the period average. That is the kind of move a hedge is there for.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/volatility.png" class="img-fluid figure-img" alt="Line chart titled How much Brent was moving: 30-day volatility (annualised). It moves between 20% and 45% in 2025, rises sharply from March 2026 to a peak of 106% on 16 April 2026, falls back to around 40% in summer, rises to about 67% in August and ends at 47%. A dashed line shows the period average of 42%."></p>
+<figcaption>The 30-day volatility of Brent in USD over two years, with the period average of 42% and the peak of 106% on 16 April 2026.</figcaption>
+</figure>
+</div>
+</section>
 <section id="currency-impact" class="level2">
 <h2 class="anchored" data-anchor-id="currency-impact">Currency impact</h2>
 <p>Brent is priced in dollars, so a buyer paying in pounds or euros also carries the exchange rate. When their currency gains on the dollar, a fall in oil is even better and a rise hurts less. When it loses ground, it works the other way.</p>
@@ -439,6 +474,121 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>It is positive when the pound or euro lost ground against the dollar, so oil cost more in that currency than the dollar price alone shows.</p>
 </section>
 </section>
+<section id="the-hedge-strategy" class="level1">
+<h1>The hedge strategy</h1>
+<p>Once the dashboard showed what oil costs in pounds and euros, the next question was how a buyer would protect that cost. The Hedge strategy tab answers it with a simple model: a buyer that buys Brent every market day hedges each month in advance.</p>
+<section id="what-can-be-hedged" class="level2">
+<h2 class="anchored" data-anchor-id="what-can-be-hedged">What can be hedged</h2>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Hedge</th>
+<th>Tool</th>
+<th>What it fixes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Currency only</td>
+<td>FX forwards</td>
+<td>The exchange rate on the dollars spent</td>
+</tr>
+<tr class="even">
+<td>Oil only</td>
+<td>Brent swaps</td>
+<td>The dollar price per barrel</td>
+</tr>
+<tr class="odd">
+<td>Oil and currency</td>
+<td>Both</td>
+<td>The cost per barrel in pounds or euros</td>
+</tr>
+</tbody>
+</table>
+<p>In USD only the oil hedge applies, as there is no currency to hedge.</p>
+</section>
+<section id="the-two-policies" class="level2">
+<h2 class="anchored" data-anchor-id="the-two-policies">The two policies</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Policy</th>
+<th>How each month is hedged</th>
+<th>Cover today for the months ahead</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Declining (75/50/25)</strong>, the default</td>
+<td>Three slices of 25%, fixed twelve, six and three months before. The last 25% is paid at the market.</td>
+<td>75% for the next 3 months, 50% for months 4 to 6, 25% for months 7 to 12</td>
+</tr>
+<tr class="even">
+<td><strong>Same share every month</strong></td>
+<td>A chosen share (25% to 100%) in equal slices, fixed at the end of each of the 1, 3, 6 or 12 months before</td>
+<td>The full share for the next month, less for the months further away</td>
+</tr>
+</tbody>
+</table>
+<p>Both policies roll: at every month-end new slices are added for the months ahead. I chose the declining policy as the default because it is easy to explain and a common way companies hedge: more cover for the months that are close and better known, less for the months further away. I looked at trigger levels too (hedging more when the price or rate reaches a target), but they are harder to follow, so I kept them for a future treasury project.</p>
+</section>
+<section id="how-the-cost-is-calculated" class="level2">
+<h2 class="anchored" data-anchor-id="how-the-cost-is-calculated">How the cost is calculated</h2>
+<p>Without a hedge, a month’s cost per barrel is the average price of the month. With a hedge, each slice is fixed at the Brent price and the exchange rate of its month-end, and the rest is paid at the month’s average:</p>
+<blockquote class="blockquote">
+<p>Cost with the hedge = sum of (slice × fixed price × fixed rate) + (1 − share hedged) × cost at the market</p>
+</blockquote>
+<p>The currency-only hedge fixes only the rate and the oil-only hedge only the price.</p>
+<p>The data starts in January 2025, so the hedging starts there too and the cover builds up. With the 75/50/25 policy, April 2025 is 25% hedged, July 2025 is 50% hedged, and every month from January 2026 has all its slices (75%).</p>
+</section>
+<section id="past-months-what-the-hedges-did" class="level2">
+<h2 class="anchored" data-anchor-id="past-months-what-the-hedges-did">Past months: what the hedges did</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/hedge.png" class="img-fluid figure-img" alt="The Hedge strategy tab in GBP. Controls for the hedge (Currency only, Oil only, Oil and currency selected) and the policy (Declining 75/50/25 selected), a short explanation, and KPI cards: cost per barrel with the hedge 55.48 pounds against 59.56 without it, hedge result minus 4.08 pounds a barrel (minus 6.86%), monthly cost range 47.42 to 69.68 pounds against 46.04 to 81.75 without. An In brief card summarises the result from April 2025 to November 2026."></p>
+<figcaption>The Hedge strategy tab in GBP with the oil and currency hedge and the 75/50/25 policy: KPI cards and the written summary.</figcaption>
+</figure>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/hedge_charts.png" class="img-fluid figure-img" alt="Two charts. On the left, the cost per barrel each month in pounds from April 2025 to November 2026: without a hedge (grey dashed) and with the hedge (blue). The hedged line is slightly above in 2025 and well below in 2026, when the price without a hedge jumps to 75 to 82 pounds. On the right, the hedge result each month: small red bars from April 2025 to February 2026, then large green bars, down to minus 20 pounds in April 2026."></p>
+<figcaption>Cost per barrel each month with and without the hedge, and the hedge result each month: red when the hedge added cost, green when it saved money.</figcaption>
+</figure>
+</div>
+<p>On 16 December 2026, for a UK buyer with the oil and currency hedge and the 75/50/25 policy, from April 2025 to November 2026:</p>
+<ul>
+<li><strong>The hedge saved £4.08 a barrel on average</strong> (£55.48 against £59.56, −6.86%).</li>
+<li><strong>It added cost until February 2026 and saved money after.</strong> Until then Brent was lower than when the slices were fixed, so the hedge cost a little each month. In March 2026 Brent jumped, and the slices fixed earlier kept the cost down.</li>
+<li><strong>It made the cost steadier.</strong> The range between the highest and lowest month narrowed from £35.71 to £22.26.</li>
+<li><strong>The currency part made little difference.</strong> GBPUSD moved 11% (1.24 to 1.38) while Brent moved 76%, so most of the effect came from the oil hedge.</li>
+</ul>
+<p>A red month is not a failure: it means the market moved in the buyer’s favour after the slices were fixed. The point of a hedge is a cost that is known in advance and steadier, not a lower cost every month.</p>
+</section>
+<section id="next-12-months-the-hedges-in-place" class="level2">
+<h2 class="anchored" data-anchor-id="next-12-months-the-hedges-in-place">Next 12 months: the hedges in place</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/hedge_ahead.png" class="img-fluid figure-img" alt="Left: a bar chart of the share of each month already hedged, 75% for December 2026 to February 2027, 50% for March to May 2027 and 25% for June to November 2027. Right: a table of what a barrel would cost on average over the next 12 months in five scenarios (today's levels, Brent plus and minus 20%, pound 5% weaker and stronger), without a hedge and with the hedges, and the difference. With the hedges the cost moves less between scenarios."></p>
+<figcaption>The hedges already in place for the next 12 months and what a barrel would cost in five scenarios.</figcaption>
+</figure>
+</div>
+<p>The second part of the tab shows what is already hedged for the next 12 months and what a barrel would cost in five scenarios: today’s levels, Brent 20% higher or lower, and the pound or euro 5% weaker or stronger. The fixed slices never change. The values move every day with the market, and new slices are added at each month-end, so the dashboard updates the results by itself.</p>
+</section>
+<section id="simplifications" class="level2">
+<h2 class="anchored" data-anchor-id="simplifications">Simplifications</h2>
+<p>I kept the model simple on purpose, with no extra data:</p>
+<ul>
+<li>Brent swaps are priced at the front-month price and FX forwards at the spot rate of the day each slice is fixed. There is no forward curve and no interest-rate points.</li>
+<li>The volume and the dollar amount are known in advance (a perfect forecast).</li>
+<li>No costs, credit lines or collateral.</li>
+</ul>
+</section>
+</section>
 <section id="how-i-worked-with-ai" class="level1">
 <h1>How I worked with AI</h1>
 <p>I used Claude in Visual Studio Code, the same way as in my other projects.</p>
@@ -449,7 +599,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li>The idea: Brent in USD with a switch to GBP and EUR</li>
 <li>The choice of source and of no adjustment, after reviewing the options</li>
 <li>What the dashboard should show: the KPIs, the written summary and the charts</li>
-<li>Testing the dashboard</li>
+<li>The idea of linking the dashboard to a hedge strategy, and the choice of a declining policy as the easiest to understand</li>
+<li>Testing the dashboard and the hedge results, and asking for changes where the wording or the numbers did not make sense to me</li>
 </ul>
 </div><div class="column" style="width:4%;">
 
@@ -457,7 +608,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p><strong>AI’s part</strong></p>
 <ul>
 <li>Finding and testing the free sources, and checking how big the contract gaps are</li>
-<li>Writing the loader, the workflow, the dashboard and the tests from my instructions</li>
+<li>Writing the loader, the workflow, the dashboard, the hedge model and the tests from my instructions</li>
+<li>Explaining how hedging works, with a study document and worked examples</li>
 <li>Helping me write this report</li>
 </ul>
 </div>
@@ -481,7 +633,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="example" class="level1">
 <h1>Example</h1>
 <p>Brent in USD, and in GBP and EUR with the same day’s FX rate. The latest market days:</p>
-<div id="51a73520" class="cell" data-execution_count="1">
+<div id="d8fa6b1c" class="cell" data-execution_count="1">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
@@ -516,13 +668,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <style type="text/css">
 </style>
 
-<table id="T_bfcc8" class="caption-top table table-sm table-striped small">
+<table id="T_ac105" class="caption-top table table-sm table-striped small">
 <thead>
 <tr class="header">
 <th class="blank level0" data-quarto-table-cell-role="th">&nbsp;</th>
-<th id="T_bfcc8_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">USD</th>
-<th id="T_bfcc8_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">GBP</th>
-<th id="T_bfcc8_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">EUR</th>
+<th id="T_ac105_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">USD</th>
+<th id="T_ac105_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">GBP</th>
+<th id="T_ac105_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">EUR</th>
 </tr>
 <tr class="even">
 <th class="index_name level0" data-quarto-table-cell-role="th">Date</th>
@@ -533,53 +685,53 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </thead>
 <tbody>
 <tr class="odd">
-<th id="T_bfcc8_level0_row0" class="row_heading level0 row0" data-quarto-table-cell-role="th">Tue 08 Dec 2026</th>
-<td id="T_bfcc8_row0_col0" class="data row0 col0">$90.75</td>
-<td id="T_bfcc8_row0_col1" class="data row0 col1">£69.86</td>
-<td id="T_bfcc8_row0_col2" class="data row0 col2">€83.67</td>
+<th id="T_ac105_level0_row0" class="row_heading level0 row0" data-quarto-table-cell-role="th">Tue 08 Dec 2026</th>
+<td id="T_ac105_row0_col0" class="data row0 col0">$90.75</td>
+<td id="T_ac105_row0_col1" class="data row0 col1">£69.86</td>
+<td id="T_ac105_row0_col2" class="data row0 col2">€83.67</td>
 </tr>
 <tr class="even">
-<th id="T_bfcc8_level0_row1" class="row_heading level0 row1" data-quarto-table-cell-role="th">Wed 09 Dec 2026</th>
-<td id="T_bfcc8_row1_col0" class="data row1 col0">$89.70</td>
-<td id="T_bfcc8_row1_col1" class="data row1 col1">£68.75</td>
-<td id="T_bfcc8_row1_col2" class="data row1 col2">€82.45</td>
+<th id="T_ac105_level0_row1" class="row_heading level0 row1" data-quarto-table-cell-role="th">Wed 09 Dec 2026</th>
+<td id="T_ac105_row1_col0" class="data row1 col0">$89.70</td>
+<td id="T_ac105_row1_col1" class="data row1 col1">£68.75</td>
+<td id="T_ac105_row1_col2" class="data row1 col2">€82.45</td>
 </tr>
 <tr class="odd">
-<th id="T_bfcc8_level0_row2" class="row_heading level0 row2" data-quarto-table-cell-role="th">Thu 10 Dec 2026</th>
-<td id="T_bfcc8_row2_col0" class="data row2 col0">$90.18</td>
-<td id="T_bfcc8_row2_col1" class="data row2 col1">£69.30</td>
-<td id="T_bfcc8_row2_col2" class="data row2 col2">€83.08</td>
+<th id="T_ac105_level0_row2" class="row_heading level0 row2" data-quarto-table-cell-role="th">Thu 10 Dec 2026</th>
+<td id="T_ac105_row2_col0" class="data row2 col0">$90.18</td>
+<td id="T_ac105_row2_col1" class="data row2 col1">£69.30</td>
+<td id="T_ac105_row2_col2" class="data row2 col2">€83.08</td>
 </tr>
 <tr class="even">
-<th id="T_bfcc8_level0_row3" class="row_heading level0 row3" data-quarto-table-cell-role="th">Fri 11 Dec 2026</th>
-<td id="T_bfcc8_row3_col0" class="data row3 col0">$84.77</td>
-<td id="T_bfcc8_row3_col1" class="data row3 col1">£65.42</td>
-<td id="T_bfcc8_row3_col2" class="data row3 col2">€78.35</td>
+<th id="T_ac105_level0_row3" class="row_heading level0 row3" data-quarto-table-cell-role="th">Fri 11 Dec 2026</th>
+<td id="T_ac105_row3_col0" class="data row3 col0">$84.77</td>
+<td id="T_ac105_row3_col1" class="data row3 col1">£65.42</td>
+<td id="T_ac105_row3_col2" class="data row3 col2">€78.35</td>
 </tr>
 <tr class="odd">
-<th id="T_bfcc8_level0_row4" class="row_heading level0 row4" data-quarto-table-cell-role="th">Mon 14 Dec 2026</th>
-<td id="T_bfcc8_row4_col0" class="data row4 col0">$84.78</td>
-<td id="T_bfcc8_row4_col1" class="data row4 col1">£65.86</td>
-<td id="T_bfcc8_row4_col2" class="data row4 col2">€78.84</td>
+<th id="T_ac105_level0_row4" class="row_heading level0 row4" data-quarto-table-cell-role="th">Mon 14 Dec 2026</th>
+<td id="T_ac105_row4_col0" class="data row4 col0">$84.78</td>
+<td id="T_ac105_row4_col1" class="data row4 col1">£65.86</td>
+<td id="T_ac105_row4_col2" class="data row4 col2">€78.84</td>
 </tr>
 <tr class="even">
-<th id="T_bfcc8_level0_row5" class="row_heading level0 row5" data-quarto-table-cell-role="th">Tue 15 Dec 2026</th>
-<td id="T_bfcc8_row5_col0" class="data row5 col0">$83.17</td>
-<td id="T_bfcc8_row5_col1" class="data row5 col1">£64.85</td>
-<td id="T_bfcc8_row5_col2" class="data row5 col2">€77.49</td>
+<th id="T_ac105_level0_row5" class="row_heading level0 row5" data-quarto-table-cell-role="th">Tue 15 Dec 2026</th>
+<td id="T_ac105_row5_col0" class="data row5 col0">$83.17</td>
+<td id="T_ac105_row5_col1" class="data row5 col1">£64.85</td>
+<td id="T_ac105_row5_col2" class="data row5 col2">€77.49</td>
 </tr>
 <tr class="odd">
-<th id="T_bfcc8_level0_row6" class="row_heading level0 row6" data-quarto-table-cell-role="th">Wed 16 Dec 2026</th>
-<td id="T_bfcc8_row6_col0" class="data row6 col0">$86.18</td>
-<td id="T_bfcc8_row6_col1" class="data row6 col1">£67.54</td>
-<td id="T_bfcc8_row6_col2" class="data row6 col2">€80.51</td>
+<th id="T_ac105_level0_row6" class="row_heading level0 row6" data-quarto-table-cell-role="th">Wed 16 Dec 2026</th>
+<td id="T_ac105_row6_col0" class="data row6 col0">$86.18</td>
+<td id="T_ac105_row6_col1" class="data row6 col1">£67.54</td>
+<td id="T_ac105_row6_col2" class="data row6 col2">€80.51</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
 <p>The currency impact for a UK buyer over the whole history: the actual price in GBP against the price at the exchange rate of the first day. Green is where the pound saved money, red where it added cost:</p>
-<div id="fbc616fb" class="cell" data-execution_count="2">
+<div id="c0ef9259" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Same colours as the Streamlit dashboard.</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>gbp_rate <span class="op">=</span> prices[<span class="st">'GBP'</span>] <span class="op">/</span> prices[<span class="st">'USD'</span>]</span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>constant <span class="op">=</span> prices[<span class="st">'USD'</span>] <span class="op">*</span> gbp_rate.iloc[<span class="dv">0</span>]</span>
@@ -620,6 +772,92 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div>
 <figure class="figure">
 <p><img src="report_files/figure-html/cell-3-output-1.png" width="792" height="339" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The hedge results for a UK buyer with the 75/50/25 policy, calculated with the same code as the dashboard (<a href="app/hedge.py">app/hedge.py</a>), over every month with a hedge:</p>
+<div id="c208802f" class="cell" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sys</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>sys.path.insert(<span class="dv">0</span>, <span class="bu">str</span>(find(<span class="st">'app'</span>, <span class="st">'brent-crude-prices/app'</span>)))</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> hedge <span class="im">import</span> CASE_LABELS, compare_cases, hedge_programme, policy_layers</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>months <span class="op">=</span> hedge_programme(prices, <span class="st">'GBP'</span>, policy_layers(<span class="st">'declining'</span>))</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>compared <span class="op">=</span> compare_cases(months, [<span class="st">'none'</span>, <span class="st">'fx'</span>, <span class="st">'oil'</span>, <span class="st">'both'</span>])</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>first, last <span class="op">=</span> months.index[<span class="dv">0</span>], months.index[<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>table <span class="op">=</span> pd.DataFrame({</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">'Hedge'</span>: [CASE_LABELS[case] <span class="cf">for</span> case <span class="kw">in</span> compared.index],</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">'Average cost a barrel'</span>: compared[<span class="st">'average'</span>],</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">'vs no hedge'</span>: compared[<span class="st">'vs_none'</span>],</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">'Lowest month'</span>: compared[<span class="st">'low'</span>],</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>    <span class="st">'Highest month'</span>: compared[<span class="st">'high'</span>],</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    <span class="st">'Range (highest − lowest)'</span>: compared[<span class="st">'range'</span>],</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>money <span class="op">=</span> <span class="st">'£</span><span class="sc">{:.2f}</span><span class="st">'</span>.<span class="bu">format</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>display(</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>    table.style.hide(axis<span class="op">=</span><span class="st">'index'</span>)</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>    .<span class="bu">format</span>({<span class="st">'vs no hedge'</span>: <span class="kw">lambda</span> v: <span class="st">'–'</span> <span class="cf">if</span> <span class="bu">abs</span>(v) <span class="op">&lt;</span> <span class="fl">1e-9</span> <span class="cf">else</span> <span class="ss">f'</span><span class="sc">{</span>v<span class="sc">:+.2%}</span><span class="ss">'</span>,</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>             <span class="op">**</span>{c: money <span class="cf">for</span> c <span class="kw">in</span> table.columns <span class="cf">if</span> c <span class="kw">not</span> <span class="kw">in</span> (<span class="st">'Hedge'</span>, <span class="st">'vs no hedge'</span>)}})</span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>    .set_caption(<span class="ss">f'Brent for a UK buyer, 75/50/25 policy, </span><span class="sc">{</span>first<span class="sc">:</span><span class="op">%</span>b <span class="op">%</span>Y<span class="sc">}</span><span class="ss"> to </span><span class="sc">{</span>last<span class="sc">:</span><span class="op">%</span>b <span class="op">%</span>Y<span class="sc">}</span><span class="ss">'</span>)</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<style type="text/css">
+</style>
+
+<div id="T_c8189" class="quarto-float quarto-figure quarto-figure-center anchored" data-quarto-postprocess="true">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="T_c8189-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Brent for a UK buyer, 75/50/25 policy, Apr 2025 to Nov 2026
+</figcaption>
+<div aria-describedby="T_c8189-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table id="T_c8189" class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th id="T_c8189_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">Hedge</th>
+<th id="T_c8189_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">Average cost a barrel</th>
+<th id="T_c8189_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">vs no hedge</th>
+<th id="T_c8189_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">Lowest month</th>
+<th id="T_c8189_level0_col4" class="col_heading level0 col4" data-quarto-table-cell-role="th">Highest month</th>
+<th id="T_c8189_level0_col5" class="col_heading level0 col5" data-quarto-table-cell-role="th">Range (highest − lowest)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td id="T_c8189_row0_col0" class="data row0 col0">No hedge</td>
+<td id="T_c8189_row0_col1" class="data row0 col1">£59.56</td>
+<td id="T_c8189_row0_col2" class="data row0 col2">–</td>
+<td id="T_c8189_row0_col3" class="data row0 col3">£46.04</td>
+<td id="T_c8189_row0_col4" class="data row0 col4">£81.75</td>
+<td id="T_c8189_row0_col5" class="data row0 col5">£35.71</td>
+</tr>
+<tr class="even">
+<td id="T_c8189_row1_col0" class="data row1 col0">Currency only</td>
+<td id="T_c8189_row1_col1" class="data row1 col1">£59.89</td>
+<td id="T_c8189_row1_col2" class="data row1 col2">+0.56%</td>
+<td id="T_c8189_row1_col3" class="data row1 col3">£45.73</td>
+<td id="T_c8189_row1_col4" class="data row1 col4">£81.52</td>
+<td id="T_c8189_row1_col5" class="data row1 col5">£35.79</td>
+</tr>
+<tr class="odd">
+<td id="T_c8189_row2_col0" class="data row2 col0">Oil only</td>
+<td id="T_c8189_row2_col1" class="data row2 col1">£55.13</td>
+<td id="T_c8189_row2_col2" class="data row2 col2">-7.45%</td>
+<td id="T_c8189_row2_col3" class="data row2 col3">£47.76</td>
+<td id="T_c8189_row2_col4" class="data row2 col4">£69.99</td>
+<td id="T_c8189_row2_col5" class="data row2 col5">£22.23</td>
+</tr>
+<tr class="even">
+<td id="T_c8189_row3_col0" class="data row3 col0">Oil and currency</td>
+<td id="T_c8189_row3_col1" class="data row3 col1">£55.48</td>
+<td id="T_c8189_row3_col2" class="data row3 col2">-6.86%</td>
+<td id="T_c8189_row3_col3" class="data row3 col3">£47.42</td>
+<td id="T_c8189_row3_col4" class="data row3 col4">£69.68</td>
+<td id="T_c8189_row3_col5" class="data row3 col5">£22.26</td>
+</tr>
+</tbody>
+</table>
+</div>
 </figure>
 </div>
 </div>

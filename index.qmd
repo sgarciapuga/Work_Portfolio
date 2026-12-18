@@ -69,10 +69,10 @@ Daily FX-rate ingestion from the Frankfurter API with historical backfill, data-
 ::: {.project-card}
 ### Brent Crude Prices
 
-The daily Brent crude oil price from Yahoo Finance, stored in PostgreSQL by a scheduled GitHub Actions job. A Streamlit dashboard shows it in USD, GBP or EUR using the Daily FX Rates table, with KPIs, a written summary and the currency effect.
+The daily Brent crude oil price from Yahoo Finance, stored in PostgreSQL by a scheduled GitHub Actions job. A live Streamlit dashboard shows it in USD, GBP or EUR using the Daily FX Rates table, with KPIs, a written summary, the currency effect and a hedge strategy with Brent swaps and FX forwards.
 
 ::: {.project-links}
-[Open the report](brent-crude-prices/report.qmd)
+[Open the report](brent-crude-prices/report.qmd) [Live app](https://brent-crude-sergio.streamlit.app){target="_blank"}
 :::
 :::
 
