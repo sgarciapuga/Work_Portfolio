@@ -162,6 +162,36 @@ def hedge_summary(months, case):
     }
 
 
+def market_moves(prices, cur, months, layers, case):
+    """How far the exchange rate and Brent moved from the first slice fixed for
+    ``months`` to their last month, and the largest effect of the currency hedge in
+    any one of ``months``.
+
+    The rate is the month-end rate quoted the market way (USD per ``cur``, as GBPUSD);
+    Brent is the monthly average in USD. The currency effect is cost_fx minus
+    cost_none for ``case`` fx, and cost_both minus cost_oil for ``case`` both (the
+    currency part of a hedge on both). Moves are high / low - 1.
+    """
+    since = months.index[0] - max(k for k, _ in layers)
+    window = monthly_costs(prices, cur).loc[since: months.index[-1]]
+    quote = 1 / window["month_end_rate"]
+    brent = window["usd"]
+    without = months["cost_none"] if case == "fx" else months["cost_oil"]
+    effect = months[f"cost_{case}"] - without
+    return {
+        "since": window.index[0],
+        "rate_low": quote.min(),
+        "rate_high": quote.max(),
+        "rate_move": quote.max() / quote.min() - 1,
+        "brent_low": brent.min(),
+        "brent_high": brent.max(),
+        "brent_move": brent.max() / brent.min() - 1,
+        "largest_effect": effect.abs().max(),
+        "mean_effect": effect.abs().mean(),
+        "mean_oil_effect": (months["cost_oil"] - months["cost_none"]).abs().mean(),
+    }
+
+
 def compare_cases(months, cases):
     """One row per case: average cost per barrel, change against no hedge, and the
     lowest and highest month (the range shows how steady the cost was)."""

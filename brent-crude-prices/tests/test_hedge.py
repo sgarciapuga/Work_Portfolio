@@ -11,13 +11,14 @@ from hedge import (  # noqa: E402
     cover_by_months_ahead,
     hedge_programme,
     hedge_summary,
+    market_moves,
     monthly_costs,
     months_in_period,
     open_hedges,
     policy_layers,
     scenario_table,
 )
-from story import comparison_line, hedge_story, open_story, policy_text  # noqa: E402
+from story import comparison_line, currency_line, hedge_story, open_story, policy_text  # noqa: E402
 
 
 def _prices(rates, usd=80.0, start="2025-01-01", end=None):
@@ -166,3 +167,26 @@ def test_scenarios_move_less_with_the_hedges_in_place():
     sentence = open_story(ahead, table.loc["Brent +20%"], "GBP")
     assert sentence.startswith("75% of Jan 2027 is already hedged, falling to 25% of Dec 2027.")
     assert "save £5.60 a barrel" in sentence  # 76.80 - 71.20
+
+
+def test_currency_line_compares_the_rate_with_brent():
+    names = _months(14)
+    # GBP per USD 0.80 then 0.75 (GBPUSD 1.25 to 1.33); Brent $60 then $90.
+    rates = {m: (0.80 if i < 7 else 0.75) for i, m in enumerate(names)}
+    usd = {m: (60.0 if i < 7 else 90.0) for i, m in enumerate(names)}
+    layers = policy_layers("declining")
+    months = hedge_programme(_prices(rates, usd), "GBP", layers)
+    assert list(months.index.astype(str)) == ["2026-01", "2026-02"]
+
+    moves = market_moves(_prices(rates, usd), "GBP", months, layers, "fx")
+    assert str(moves["since"]) == "2025-01"
+    assert moves["rate_low"] == pytest.approx(1.25) and moves["rate_high"] == pytest.approx(1 / 0.75)
+    assert moves["brent_move"] == pytest.approx(0.5)
+    # Jan 2026: slices fixed in Jan and Jul 2025 at 0.80 and Oct 2025 at 0.75, on $90.
+    assert moves["largest_effect"] == pytest.approx(0.5 * 90 * 0.05)
+    assert currency_line(moves, "GBP", "fx") == (
+        "Since the first slice in Jan 2025, GBPUSD moved 7% (1.25 to 1.33) and Brent 50%, so the currency "
+        "hedge changed the cost by at most £2.25 a barrel in a month."
+    )
+    both = market_moves(_prices(rates, usd), "GBP", months, layers, "both")
+    assert currency_line(both, "GBP", "both").endswith(": most of the effect came from the oil hedge.")

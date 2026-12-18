@@ -232,3 +232,22 @@ def comparison_line(compared, case, cur):
         f"{money(none['high'], cur)} to {money(hedged['high'], cur)}, the lowest from "
         f"{money(none['low'], cur)} to {money(hedged['low'], cur)}."
     )
+
+
+def currency_line(moves, cur, case):
+    """One sentence for the currency and both hedges: how far the exchange rate moved
+    against Brent, and the most the currency hedge changed the cost in a month.
+
+    ``moves`` comes from hedge.market_moves.
+    """
+    smaller = moves["rate_move"] < moves["brent_move"]
+    part = "the currency hedge" if case == "fx" else "the currency part"
+    text = (
+        f"Since the first slice in {month(moves['since'])}, {cur}USD moved {moves['rate_move']:.0%} "
+        f"({moves['rate_low']:.2f} to {moves['rate_high']:.2f}) and Brent {moves['brent_move']:.0%}, "
+        f"{'so' if smaller else 'and'} {part} changed the cost by at most "
+        f"{money(moves['largest_effect'], cur)} a barrel in a month"
+    )
+    if case == "both" and moves["mean_effect"] < moves["mean_oil_effect"]:
+        text += ": most of the effect came from the oil hedge"
+    return text + "."

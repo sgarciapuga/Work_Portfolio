@@ -80,6 +80,7 @@ from hedge import (
     cover_by_months_ahead,
     hedge_programme,
     hedge_summary,
+    market_moves,
     monthly_costs,
     months_in_period,
     open_hedges,
@@ -90,6 +91,7 @@ from story import (
     BUYERS,
     CURRENCY_NAMES,
     comparison_line,
+    currency_line,
     day,
     hedge_story,
     impact_story,
@@ -734,6 +736,8 @@ def hedge_tab(history, start, end, cur):
         title, sentences = hedge_story(
             summary, cur, case, plan, fmt_money=lambda amount: cost_pill(amount, cur), fmt_pct=cost_pct_pill
         )
+        if case in ("fx", "both"):
+            sentences.append(currency_line(market_moves(history, cur, months, layers, case), cur, case))
         kpi_row(cards, "br-hedge-kpi-row", title, sentences)
 
         left, right = st.columns(2)
