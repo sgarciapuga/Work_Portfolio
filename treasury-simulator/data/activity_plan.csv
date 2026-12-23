@@ -1,10 +1,29 @@
 plan_date,activity_date,seq,kind,category,entity_code,currency,amount,ref,description,reason
-2026-12-21,2026-12-22,1,action,FX,US,GBP,220000.0,FXI20261222-001,"US buys GBP 220,000 from TRS against USD, forward value 31 Dec (FXI20261222-001: TRS buys USD 281,300 against GBP 220,000 at 1.2786).","US will be short GBP 220,000 on 31 Dec (its balance now plus its known flows to month end). It converts foreign currency into USD at month end and fixes the rate now."
-2026-12-21,2026-12-22,2,action,FX,CH,GBP,150000.0,FXI20261222-002,"CH buys GBP 150,000 from TRS against CHF, forward value 31 Dec (FXI20261222-002: TRS buys CHF 166,004 against GBP 150,000 at 1.1067).","CH will be short GBP 150,000 on 31 Dec (its balance now plus its known flows to month end). It converts foreign currency into CHF at month end and fixes the rate now."
-2026-12-21,2026-12-22,3,action,FX,,CHF,-166004.48,FXE20261222-003,"TRS sells CHF 166,004 forward to BKA, value 31 Dec (FXE20261222-003: USD 191,795 against CHF 166,004 at 0.8655).","Today's 1 internal deal leaves TRS long CHF 166,004 for 31 Dec. One external forward offsets the net, so TRS stays flat."
-2026-12-21,2026-12-22,4,action,FX,,GBP,370000.0,FXE20261222-004,"TRS buys GBP 370,000 forward from BKA, value 31 Dec (FXE20261222-004: GBP 370,000 against USD 473,095 at 1.2786).","Today's 2 internal deals leave TRS short GBP 370,000 for 31 Dec. One external forward offsets the net, so TRS stays flat."
-2026-12-21,2026-12-28,1,event,Group flows,CH,CHF,-382553.33,F07,"CH pays CHF 382,553: salaries and social charges.",
-2026-12-21,2026-12-28,2,action,Cash,,CHF,-385430.8,TRS-BKA-CHF-DEP,"TRS redeems CHF 385,431 from TRS-BKA-CHF-DEP.","Bank cash -298,787 is below the CHF 86,644 operating minimum."
-2026-12-21,2026-12-29,1,event,Group flows,MGT,GBP,-1588037.93,F05,"MGT pays GBP 1,588,038: salaries and social charges.",
-2026-12-21,2026-12-29,2,event,Group flows,MGT,GBP,-450000.0,F09,"MGT pays GBP 450,000: office rent.",
-2026-12-21,2026-12-29,3,action,Cash,,GBP,-2039241.93,MMF-GBP-A,"TRS redeems GBP 2,039,242 from MMF-GBP-A.","Bank cash -1,961,029 is below the GBP 78,213 operating minimum."
+2026-12-22,2026-12-28,1,event,Group flows,CH,CHF,-382553.33,F07,"CH pays CHF 382,553: salaries and social charges.",
+2026-12-22,2026-12-28,2,action,Cash,,CHF,-385287.8,TRS-BKA-CHF-DEP,"TRS redeems CHF 385,288 from TRS-BKA-CHF-DEP.","Bank cash -298,787 is below the CHF 86,501 operating minimum."
+2026-12-22,2026-12-29,1,event,Group flows,MGT,GBP,-1588037.93,F05,"MGT pays GBP 1,588,038: salaries and social charges.",
+2026-12-22,2026-12-29,2,event,Group flows,MGT,GBP,-450000.0,F09,"MGT pays GBP 450,000: office rent.",
+2026-12-22,2026-12-29,3,action,Cash,,GBP,-2039240.93,MMF-GBP-A,"TRS redeems GBP 2,039,241 from MMF-GBP-A.","Bank cash -1,961,029 is below the GBP 78,212 operating minimum."
+2026-12-22,2026-12-31,1,event,Group flows,US,USD,-557994.53,F06,"US pays USD 557,995: salaries and social charges.",
+2026-12-22,2026-12-31,2,event,Group flows,EU,EUR,-260383.23,F08,"EU pays EUR 260,383: salaries and social charges.",
+2026-12-22,2026-12-31,3,event,Group flows,MGT,GBP,-398777.62,F11,"MGT pays GBP 398,778: supplier invoices.",
+2026-12-22,2026-12-31,4,event,Group flows,US,USD,-246315.64,F12,"US pays USD 246,316: supplier invoices.",
+2026-12-22,2026-12-31,5,event,Group flows,CH,CHF,-88883.19,F13,"CH pays CHF 88,883: supplier invoices.",
+2026-12-22,2026-12-31,6,event,Group flows,EU,EUR,-108405.35,F14,"EU pays EUR 108,405: supplier invoices.",
+2026-12-22,2026-12-31,7,event,Group flows,US,GBP,-220000.0,F21,"US pays GBP 220,000: intercompany recharge between service companies.",
+2026-12-22,2026-12-31,8,event,Group flows,MGT,GBP,220000.0,F22,"MGT receives GBP 220,000: intercompany recharge between service companies.",
+2026-12-22,2026-12-31,9,event,Group flows,CH,GBP,-150000.0,F23,"CH pays GBP 150,000: intercompany recharge between service companies.",
+2026-12-22,2026-12-31,10,event,Group flows,MGT,GBP,150000.0,F24,"MGT receives GBP 150,000: intercompany recharge between service companies.",
+2026-12-22,2026-12-31,11,event,FX,US,,,FXI20261222-001,"FXI20261222-001 settles on US's IC current accounts: TRS receives USD 281,304 and pays GBP 220,000.",
+2026-12-22,2026-12-31,12,event,FX,CH,,,FXI20261222-002,"FXI20261222-002 settles on CH's IC current accounts: TRS receives CHF 165,733 and pays GBP 150,000.",
+2026-12-22,2026-12-31,13,event,FX,,,,FXE20261222-003,"FXE20261222-003 settles on TRS's bank accounts: TRS receives USD 191,798 and pays CHF 165,733.",
+2026-12-22,2026-12-31,14,event,FX,,,,FXE20261222-004,"FXE20261222-004 settles on TRS's bank accounts: TRS receives GBP 370,000 and pays USD 473,102.",
+2026-12-22,2026-12-31,15,action,Cash,,EUR,-368936.58,MMF-EUR-A,"TRS redeems EUR 368,937 from MMF-EUR-A.","Bank cash -275,392 is below the EUR 93,545 operating minimum."
+2026-12-22,2026-12-31,16,action,Cash,,GBP,-28777.62,MMF-GBP-A,"TRS redeems GBP 28,778 from MMF-GBP-A.","Bank cash 49,434 is below the GBP 78,212 operating minimum."
+2026-12-22,2026-12-31,17,action,Cash,,CHF,-254615.89,TRS-BKA-CHF-DEP,"TRS redeems CHF 254,616 from TRS-BKA-CHF-DEP.","Bank cash -168,115 is below the CHF 86,501 operating minimum."
+2026-12-22,2026-12-31,18,action,Cash,,USD,-1085613.82,MMF-USD-A,"TRS redeems USD 1,085,614 from MMF-USD-A.","Bank cash -985,614 is below the USD 100,000 operating minimum."
+2026-12-22,2026-12-31,19,event,Interest,,CHF,-196.33,,Month end: net IC interest of CHF -196 is posted to the entities' current accounts (+ = TRS pays).,
+2026-12-22,2026-12-31,20,event,Interest,,EUR,1348.07,,"Month end: net IC interest of EUR +1,348 is posted to the entities' current accounts (+ = TRS pays).",
+2026-12-22,2026-12-31,21,event,Interest,,GBP,14865.53,,"Month end: net IC interest of GBP +14,866 is posted to the entities' current accounts (+ = TRS pays).",
+2026-12-22,2026-12-31,22,event,Interest,,USD,-1040.65,,"Month end: net IC interest of USD -1,041 is posted to the entities' current accounts (+ = TRS pays).",
+2026-12-22,2026-12-31,23,event,Interest,IV,USD,292947.56,ICD-IV-USD-001,"Month end: USD 292,948 interest is added to the IV deposit (ICD-IV-USD-001).",
