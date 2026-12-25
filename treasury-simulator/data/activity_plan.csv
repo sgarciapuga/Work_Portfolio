@@ -1,37 +1,44 @@
 plan_date,activity_date,seq,kind,category,entity_code,currency,amount,ref,description,reason
-2026-12-23,2026-12-28,1,event,Group flows,CH,CHF,-382553.33,F07,"CH pays CHF 382,553: salaries and social charges.",
-2026-12-23,2026-12-28,2,action,Cash,,CHF,-385403.8,TRS-BKA-CHF-DEP,"TRS redeems CHF 385,404 from TRS-BKA-CHF-DEP.","Bank cash -298,787 is below the CHF 86,617 operating minimum."
-2026-12-23,2026-12-29,1,event,Group flows,MGT,GBP,-1588037.93,F05,"MGT pays GBP 1,588,038: salaries and social charges.",
-2026-12-23,2026-12-29,2,event,Group flows,MGT,GBP,-450000.0,F09,"MGT pays GBP 450,000: office rent.",
-2026-12-23,2026-12-29,3,action,Cash,,GBP,-2039385.93,MMF-GBP-A,"TRS redeems GBP 2,039,386 from MMF-GBP-A.","Bank cash -1,961,029 is below the GBP 78,357 operating minimum."
-2026-12-23,2026-12-31,1,event,Group flows,US,USD,-557994.53,F06,"US pays USD 557,995: salaries and social charges.",
-2026-12-23,2026-12-31,2,event,Group flows,EU,EUR,-260383.23,F08,"EU pays EUR 260,383: salaries and social charges.",
-2026-12-23,2026-12-31,3,event,Group flows,MGT,GBP,-398777.62,F11,"MGT pays GBP 398,778: supplier invoices.",
-2026-12-23,2026-12-31,4,event,Group flows,US,USD,-246315.64,F12,"US pays USD 246,316: supplier invoices.",
-2026-12-23,2026-12-31,5,event,Group flows,CH,CHF,-88883.19,F13,"CH pays CHF 88,883: supplier invoices.",
-2026-12-23,2026-12-31,6,event,Group flows,EU,EUR,-108405.35,F14,"EU pays EUR 108,405: supplier invoices.",
-2026-12-23,2026-12-31,7,event,Group flows,US,GBP,-220000.0,F21,"US pays GBP 220,000: intercompany recharge between service companies.",
-2026-12-23,2026-12-31,8,event,Group flows,MGT,GBP,220000.0,F22,"MGT receives GBP 220,000: intercompany recharge between service companies.",
-2026-12-23,2026-12-31,9,event,Group flows,CH,GBP,-150000.0,F23,"CH pays GBP 150,000: intercompany recharge between service companies.",
-2026-12-23,2026-12-31,10,event,Group flows,MGT,GBP,150000.0,F24,"MGT receives GBP 150,000: intercompany recharge between service companies.",
-2026-12-23,2026-12-31,11,event,FX,US,,,FXI20261222-001,"FXI20261222-001 settles on US's IC current accounts: TRS receives USD 281,304 and pays GBP 220,000.",
-2026-12-23,2026-12-31,12,event,FX,CH,,,FXI20261222-002,"FXI20261222-002 settles on CH's IC current accounts: TRS receives CHF 165,733 and pays GBP 150,000.",
-2026-12-23,2026-12-31,13,event,FX,,,,FXE20261222-003,"FXE20261222-003 settles on TRS's bank accounts: TRS receives USD 191,798 and pays CHF 165,733.",
-2026-12-23,2026-12-31,14,event,FX,,,,FXE20261222-004,"FXE20261222-004 settles on TRS's bank accounts: TRS receives GBP 370,000 and pays USD 473,102.",
-2026-12-23,2026-12-31,15,action,Cash,,EUR,-369041.58,MMF-EUR-A,"TRS redeems EUR 369,042 from MMF-EUR-A.","Bank cash -275,392 is below the EUR 93,650 operating minimum."
-2026-12-23,2026-12-31,16,action,Cash,,GBP,-28777.62,MMF-GBP-A,"TRS redeems GBP 28,778 from MMF-GBP-A.","Bank cash 49,579 is below the GBP 78,357 operating minimum."
-2026-12-23,2026-12-31,17,action,Cash,,CHF,-254615.87,TRS-BKA-CHF-DEP,"TRS redeems CHF 254,616 from TRS-BKA-CHF-DEP.","Bank cash -167,999 is below the CHF 86,617 operating minimum."
-2026-12-23,2026-12-31,18,action,Cash,,USD,-1085613.77,MMF-USD-A,"TRS redeems USD 1,085,614 from MMF-USD-A.","Bank cash -985,614 is below the USD 100,000 operating minimum."
-2026-12-23,2026-12-31,19,event,Interest,,CHF,-196.33,,Month end: net IC interest of CHF -196 is posted to the entities' current accounts (+ = TRS pays).,
-2026-12-23,2026-12-31,20,event,Interest,,EUR,1415.57,,"Month end: net IC interest of EUR +1,416 is posted to the entities' current accounts (+ = TRS pays).",
-2026-12-23,2026-12-31,21,event,Interest,,GBP,14866.19,,"Month end: net IC interest of GBP +14,866 is posted to the entities' current accounts (+ = TRS pays).",
-2026-12-23,2026-12-31,22,event,Interest,,USD,-1044.63,,"Month end: net IC interest of USD -1,045 is posted to the entities' current accounts (+ = TRS pays).",
-2026-12-23,2026-12-31,23,event,Interest,IV,USD,293378.4,ICD-IV-USD-001,"Month end: USD 293,378 interest is added to the IV deposit (ICD-IV-USD-001).",
-2026-12-23,2027-01-04,1,event,Group flows,US,USD,-120000.0,F10,"US pays USD 120,000: office rent.",
-2026-12-23,2027-01-04,2,event,Deposits,MGT,GBP,3330864.48,ICD-MGT-GBP-20261002,"ICD-MGT-GBP-20261002 matures: GBP 3,330,864 (principal 3,300,000 + interest 30,864) goes back on MGT's on-call account.",
-2026-12-23,2027-01-04,3,event,Deposits,CH,CHF,1599415.11,ICD-CH-CHF-20261002,"ICD-CH-CHF-20261002 matures: CHF 1,599,415 (principal 1,600,000 + interest -585) goes back on CH's on-call account.",
-2026-12-23,2027-01-04,4,event,Deposits,EU,EUR,9658656.0,ICD-EU-EUR-20261002,"ICD-EU-EUR-20261002 matures: EUR 9,658,656 (principal 9,600,000 + interest 58,656) goes back on EU's on-call account.",
-2026-12-23,2027-01-04,5,action,Deposits,MGT,GBP,2700000.0,ICD-MGT-GBP-20270104,"MGT places GBP 2,700,000 with TRS for 3 months at a fixed 3.885%, maturing 05 Apr 2027 (ICD-MGT-GBP-20270104, rolling ICD-MGT-GBP-20261002).","A deposit matured today. MGT's on-call GBP balance is projected to fall no lower than 5,964,076 over the next 3 months; keeping 3,206,633 for about a month of OPEX leaves 2,757,443 that can be locked."
-2026-12-23,2027-01-04,6,action,Deposits,CH,CHF,1500000.0,ICD-CH-CHF-20270104,"CH places CHF 1,500,000 with TRS for 3 months at a fixed -0.140%, maturing 05 Apr 2027 (ICD-CH-CHF-20270104, rolling ICD-CH-CHF-20261002).","A deposit matured today. CH's on-call CHF balance is projected to fall no lower than 2,096,258 over the next 3 months; keeping 520,716 for about a month of OPEX leaves 1,575,542 that can be locked."
-2026-12-23,2027-01-04,7,action,Deposits,EU,EUR,10000000.0,ICD-EU-EUR-20270104,"EU places EUR 10,000,000 with TRS for 3 months at a fixed 2.597%, maturing 05 Apr 2027 (ICD-EU-EUR-20270104, rolling ICD-EU-EUR-20261002).","A deposit matured today. EU's on-call EUR balance is projected to fall no lower than 10,407,835 over the next 3 months; keeping 406,004 for about a month of OPEX leaves 10,001,831 that can be locked."
-2026-12-23,2027-01-04,8,action,Cash,,USD,-120000.0,MMF-USD-A,"TRS redeems USD 120,000 from MMF-USD-A.","Bank cash -20,000 is below the USD 100,000 operating minimum."
+2026-12-24,2026-12-28,1,event,Group flows,CH,CHF,-382553.33,F07,"CH pays CHF 382,553: salaries and social charges.",
+2026-12-24,2026-12-28,2,action,Cash,,CHF,-385266.8,TRS-BKA-CHF-DEP,"TRS redeems CHF 385,267 from TRS-BKA-CHF-DEP.","Bank cash -298,787 is below the CHF 86,480 operating minimum."
+2026-12-24,2026-12-29,1,event,Group flows,MGT,GBP,-1588037.93,F05,"MGT pays GBP 1,588,038: salaries and social charges.",
+2026-12-24,2026-12-29,2,event,Group flows,MGT,GBP,-450000.0,F09,"MGT pays GBP 450,000: office rent.",
+2026-12-24,2026-12-29,3,action,Cash,,GBP,-2039306.93,MMF-GBP-A,"TRS redeems GBP 2,039,307 from MMF-GBP-A.","Bank cash -1,961,029 is below the GBP 78,278 operating minimum."
+2026-12-24,2026-12-31,1,event,Group flows,US,USD,-557994.53,F06,"US pays USD 557,995: salaries and social charges.",
+2026-12-24,2026-12-31,2,event,Group flows,EU,EUR,-260383.23,F08,"EU pays EUR 260,383: salaries and social charges.",
+2026-12-24,2026-12-31,3,event,Group flows,MGT,GBP,-398777.62,F11,"MGT pays GBP 398,778: supplier invoices.",
+2026-12-24,2026-12-31,4,event,Group flows,US,USD,-246315.64,F12,"US pays USD 246,316: supplier invoices.",
+2026-12-24,2026-12-31,5,event,Group flows,CH,CHF,-88883.19,F13,"CH pays CHF 88,883: supplier invoices.",
+2026-12-24,2026-12-31,6,event,Group flows,EU,EUR,-108405.35,F14,"EU pays EUR 108,405: supplier invoices.",
+2026-12-24,2026-12-31,7,event,Group flows,US,GBP,-220000.0,F21,"US pays GBP 220,000: intercompany recharge between service companies.",
+2026-12-24,2026-12-31,8,event,Group flows,MGT,GBP,220000.0,F22,"MGT receives GBP 220,000: intercompany recharge between service companies.",
+2026-12-24,2026-12-31,9,event,Group flows,CH,GBP,-150000.0,F23,"CH pays GBP 150,000: intercompany recharge between service companies.",
+2026-12-24,2026-12-31,10,event,Group flows,MGT,GBP,150000.0,F24,"MGT receives GBP 150,000: intercompany recharge between service companies.",
+2026-12-24,2026-12-31,11,event,FX,US,,,FXI20261222-001,"FXI20261222-001 settles on US's IC current accounts: TRS receives USD 281,304 and pays GBP 220,000.",
+2026-12-24,2026-12-31,12,event,FX,CH,,,FXI20261222-002,"FXI20261222-002 settles on CH's IC current accounts: TRS receives CHF 165,733 and pays GBP 150,000.",
+2026-12-24,2026-12-31,13,event,FX,,,,FXE20261222-003,"FXE20261222-003 settles on TRS's bank accounts: TRS receives USD 191,798 and pays CHF 165,733.",
+2026-12-24,2026-12-31,14,event,FX,,,,FXE20261222-004,"FXE20261222-004 settles on TRS's bank accounts: TRS receives GBP 370,000 and pays USD 473,102.",
+2026-12-24,2026-12-31,15,action,Cash,,EUR,-368893.58,MMF-EUR-A,"TRS redeems EUR 368,894 from MMF-EUR-A.","Bank cash -275,392 is below the EUR 93,502 operating minimum."
+2026-12-24,2026-12-31,16,action,Cash,,GBP,-28777.62,MMF-GBP-A,"TRS redeems GBP 28,778 from MMF-GBP-A.","Bank cash 49,500 is below the GBP 78,278 operating minimum."
+2026-12-24,2026-12-31,17,action,Cash,,CHF,-254615.87,TRS-BKA-CHF-DEP,"TRS redeems CHF 254,616 from TRS-BKA-CHF-DEP.","Bank cash -168,136 is below the CHF 86,480 operating minimum."
+2026-12-24,2026-12-31,18,action,Cash,,USD,-1085613.77,MMF-USD-A,"TRS redeems USD 1,085,614 from MMF-USD-A.","Bank cash -985,614 is below the USD 100,000 operating minimum."
+2026-12-24,2026-12-31,19,event,Interest,,CHF,-196.33,,Month end: net IC interest of CHF -196 is posted to the entities' current accounts (+ = TRS pays).,
+2026-12-24,2026-12-31,20,event,Interest,,EUR,1415.57,,"Month end: net IC interest of EUR +1,416 is posted to the entities' current accounts (+ = TRS pays).",
+2026-12-24,2026-12-31,21,event,Interest,,GBP,14866.19,,"Month end: net IC interest of GBP +14,866 is posted to the entities' current accounts (+ = TRS pays).",
+2026-12-24,2026-12-31,22,event,Interest,,USD,-1044.63,,"Month end: net IC interest of USD -1,045 is posted to the entities' current accounts (+ = TRS pays).",
+2026-12-24,2026-12-31,23,event,Interest,IV,USD,293378.4,ICD-IV-USD-001,"Month end: USD 293,378 interest is added to the IV deposit (ICD-IV-USD-001).",
+2026-12-24,2027-01-04,1,event,Group flows,US,USD,-120000.0,F10,"US pays USD 120,000: office rent.",
+2026-12-24,2027-01-04,2,event,Deposits,MGT,GBP,3330864.48,ICD-MGT-GBP-20261002,"ICD-MGT-GBP-20261002 matures: GBP 3,330,864 (principal 3,300,000 + interest 30,864) goes back on MGT's on-call account.",
+2026-12-24,2027-01-04,3,event,Deposits,CH,CHF,1599415.11,ICD-CH-CHF-20261002,"ICD-CH-CHF-20261002 matures: CHF 1,599,415 (principal 1,600,000 + interest -585) goes back on CH's on-call account.",
+2026-12-24,2027-01-04,4,event,Deposits,EU,EUR,9658656.0,ICD-EU-EUR-20261002,"ICD-EU-EUR-20261002 matures: EUR 9,658,656 (principal 9,600,000 + interest 58,656) goes back on EU's on-call account.",
+2026-12-24,2027-01-04,5,action,Deposits,MGT,GBP,2700000.0,ICD-MGT-GBP-20270104,"MGT places GBP 2,700,000 with TRS for 3 months at a fixed 3.885%, maturing 05 Apr 2027 (ICD-MGT-GBP-20270104, rolling ICD-MGT-GBP-20261002).","A deposit matured today. MGT's on-call GBP balance is projected to fall no lower than 5,964,076 over the next 3 months; keeping 3,206,633 for about a month of OPEX leaves 2,757,443 that can be locked."
+2026-12-24,2027-01-04,6,action,Deposits,CH,CHF,1500000.0,ICD-CH-CHF-20270104,"CH places CHF 1,500,000 with TRS for 3 months at a fixed -0.140%, maturing 05 Apr 2027 (ICD-CH-CHF-20270104, rolling ICD-CH-CHF-20261002).","A deposit matured today. CH's on-call CHF balance is projected to fall no lower than 2,096,544 over the next 3 months; keeping 520,716 for about a month of OPEX leaves 1,575,828 that can be locked."
+2026-12-24,2027-01-04,7,action,Deposits,EU,EUR,10000000.0,ICD-EU-EUR-20270104,"EU places EUR 10,000,000 with TRS for 3 months at a fixed 2.597%, maturing 05 Apr 2027 (ICD-EU-EUR-20270104, rolling ICD-EU-EUR-20261002).","A deposit matured today. EU's on-call EUR balance is projected to fall no lower than 10,407,835 over the next 3 months; keeping 406,004 for about a month of OPEX leaves 10,001,831 that can be locked."
+2026-12-24,2027-01-04,8,action,Cash,,USD,-120000.0,MMF-USD-A,"TRS redeems USD 120,000 from MMF-USD-A.","Bank cash -20,000 is below the USD 100,000 operating minimum."
+2026-12-24,2027-01-05,1,event,Interest,,EUR,27674.93,MMF-EUR-A,"TRS receives EUR 27,675 interest on MMF-EUR-A for Dec 2026 (paid on business day 2).",
+2026-12-24,2027-01-05,2,action,Cash,,EUR,27674.93,MMF-EUR-A,"TRS invests EUR 27,675 in MMF-EUR-A.","Bank cash 121,177 is above the EUR 93,502 operating minimum."
+2026-12-24,2027-01-05,3,event,Interest,,GBP,73366.51,MMF-GBP-A,"TRS receives GBP 73,367 interest on MMF-GBP-A for Dec 2026 (paid on business day 2).",
+2026-12-24,2027-01-05,4,action,Cash,,GBP,73366.51,MMF-GBP-A,"TRS invests GBP 73,367 in MMF-GBP-A.","Bank cash 151,645 is above the GBP 78,278 operating minimum."
+2026-12-24,2027-01-05,5,event,Interest,,CHF,-210.81,TRS-BKA-CHF-DEP,TRS receives CHF -211 interest on TRS-BKA-CHF-DEP for Dec 2026 (paid on business day 2).,
+2026-12-24,2027-01-05,6,event,Interest,,USD,375477.7,MMF-USD-A,"TRS receives USD 375,478 interest on MMF-USD-A for Dec 2026 (paid on business day 2).",
+2026-12-24,2027-01-05,7,action,Cash,,USD,375477.7,MMF-USD-A,"TRS invests USD 375,478 in MMF-USD-A.","Bank cash 475,478 is above the USD 100,000 operating minimum."
