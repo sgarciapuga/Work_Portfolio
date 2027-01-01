@@ -14549,8 +14549,8 @@ pnl_date,currency,component,amount_ccy,amount_usd
 2026-12-29,EUR,IC loan interest earned,0.0,0.0
 2026-12-29,EUR,FX revaluation,0.0,-8.07
 2026-12-29,EUR,FX deal MTM,0.0,0.0
-2026-12-29,GBP,MMF and deposit income,2159.49,2760.22
-2026-12-29,GBP,IC deposit interest paid,-2069.7,-2645.45
+2026-12-29,GBP,MMF and deposit income,2160.14,2761.06
+2026-12-29,GBP,IC deposit interest paid,-2069.78,-2645.56
 2026-12-29,GBP,IC loan interest earned,0.0,0.0
 2026-12-29,GBP,FX revaluation,0.0,0.73
 2026-12-29,GBP,FX deal MTM,0.0,0.0
@@ -14559,23 +14559,43 @@ pnl_date,currency,component,amount_ccy,amount_usd
 2026-12-29,CHF,IC loan interest earned,0.0,0.0
 2026-12-29,CHF,FX revaluation,0.0,-10.91
 2026-12-29,CHF,FX deal MTM,0.0,0.0
-2026-12-30,USD,MMF and deposit income,12380.84,12380.84
-2026-12-30,USD,IC deposit interest paid,-9717.85,-9717.85
-2026-12-30,USD,IC loan interest earned,87.42,87.42
+2026-12-30,USD,MMF and deposit income,12351.08,12351.08
+2026-12-30,USD,IC deposit interest paid,-9693.91,-9693.91
+2026-12-30,USD,IC loan interest earned,87.23,87.23
 2026-12-30,USD,FX revaluation,0.0,0.0
 2026-12-30,USD,FX deal MTM,0.0,0.0
-2026-12-30,EUR,MMF and deposit income,990.41,1049.54
-2026-12-30,EUR,IC deposit interest paid,-885.34,-938.2
+2026-12-30,EUR,MMF and deposit income,990.79,1049.94
+2026-12-30,EUR,IC deposit interest paid,-885.37,-938.23
 2026-12-30,EUR,IC loan interest earned,0.0,0.0
 2026-12-30,EUR,FX revaluation,0.0,-35.56
 2026-12-30,EUR,FX deal MTM,0.0,0.0
-2026-12-30,GBP,MMF and deposit income,2159.49,2742.31
-2026-12-30,GBP,IC deposit interest paid,-2069.7,-2628.28
+2026-12-30,GBP,MMF and deposit income,2160.14,2743.15
+2026-12-30,GBP,IC deposit interest paid,-2069.78,-2628.4
 2026-12-30,GBP,IC loan interest earned,0.0,0.0
 2026-12-30,GBP,FX revaluation,0.0,-74.59
-2026-12-30,GBP,FX deal MTM,0.0,0.0
+2026-12-30,GBP,FX deal MTM,0.0,-0.0
 2026-12-30,CHF,MMF and deposit income,-5.98,-6.88
 2026-12-30,CHF,IC deposit interest paid,10.84,12.47
 2026-12-30,CHF,IC loan interest earned,0.0,0.0
 2026-12-30,CHF,FX revaluation,0.0,-14.73
 2026-12-30,CHF,FX deal MTM,0.0,0.0
+2026-12-31,USD,MMF and deposit income,12225.93,12225.93
+2026-12-31,USD,IC deposit interest paid,-9693.91,-9693.91
+2026-12-31,USD,IC loan interest earned,227.45,227.45
+2026-12-31,USD,FX revaluation,0.0,0.0
+2026-12-31,USD,FX deal MTM,0.0,0.0
+2026-12-31,EUR,MMF and deposit income,963.57,1019.94
+2026-12-31,EUR,IC deposit interest paid,-859.26,-909.53
+2026-12-31,EUR,IC loan interest earned,0.0,0.0
+2026-12-31,EUR,FX revaluation,0.0,-6.7
+2026-12-31,EUR,FX deal MTM,0.0,0.0
+2026-12-31,GBP,MMF and deposit income,2156.99,2740.92
+2026-12-31,GBP,IC deposit interest paid,-2066.76,-2626.26
+2026-12-31,GBP,IC loan interest earned,0.0,0.0
+2026-12-31,GBP,FX revaluation,0.0,7.48
+2026-12-31,GBP,FX deal MTM,0.0,-0.0
+2026-12-31,CHF,MMF and deposit income,-5.34,-6.14
+2026-12-31,CHF,IC deposit interest paid,9.5,10.92
+2026-12-31,CHF,IC loan interest earned,0.0,0.0
+2026-12-31,CHF,FX revaluation,0.0,-5.71
+2026-12-31,CHF,FX deal MTM,0.0,0.0
