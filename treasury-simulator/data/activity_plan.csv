@@ -1,16 +1,22 @@
 plan_date,activity_date,seq,kind,category,entity_code,currency,amount,ref,description,reason
-2026-12-31,2027-01-04,1,event,Group flows,US,USD,-120000.0,F10,"US pays USD 120,000: office rent.",
-2026-12-31,2027-01-04,2,event,Deposits,MGT,GBP,3330864.48,ICD-MGT-GBP-20261002,"ICD-MGT-GBP-20261002 matures: GBP 3,330,864 (principal 3,300,000 + interest 30,864) goes back on MGT's on-call account.",
-2026-12-31,2027-01-04,3,event,Deposits,CH,CHF,1599415.11,ICD-CH-CHF-20261002,"ICD-CH-CHF-20261002 matures: CHF 1,599,415 (principal 1,600,000 + interest -585) goes back on CH's on-call account.",
-2026-12-31,2027-01-04,4,event,Deposits,EU,EUR,9658656.0,ICD-EU-EUR-20261002,"ICD-EU-EUR-20261002 matures: EUR 9,658,656 (principal 9,600,000 + interest 58,656) goes back on EU's on-call account.",
-2026-12-31,2027-01-04,5,action,Deposits,MGT,GBP,2700000.0,ICD-MGT-GBP-20270104,"MGT places GBP 2,700,000 with TRS for 3 months at a fixed 3.886%, maturing 05 Apr 2027 (ICD-MGT-GBP-20270104, rolling ICD-MGT-GBP-20261002).","A deposit matured today. MGT's on-call GBP balance is projected to fall no lower than 5,964,076 over the next 3 months; keeping 3,206,633 for about a month of OPEX leaves 2,757,443 that can be locked."
-2026-12-31,2027-01-04,6,action,Deposits,CH,CHF,1500000.0,ICD-CH-CHF-20270104,"CH places CHF 1,500,000 with TRS for 3 months at a fixed -0.140%, maturing 05 Apr 2027 (ICD-CH-CHF-20270104, rolling ICD-CH-CHF-20261002).","A deposit matured today. CH's on-call CHF balance is projected to fall no lower than 2,096,211 over the next 3 months; keeping 520,716 for about a month of OPEX leaves 1,575,495 that can be locked."
-2026-12-31,2027-01-04,7,action,Deposits,EU,EUR,10000000.0,ICD-EU-EUR-20270104,"EU places EUR 10,000,000 with TRS for 3 months at a fixed 2.599%, maturing 05 Apr 2027 (ICD-EU-EUR-20270104, rolling ICD-EU-EUR-20261002).","A deposit matured today. EU's on-call EUR balance is projected to fall no lower than 10,407,837 over the next 3 months; keeping 406,004 for about a month of OPEX leaves 10,001,833 that can be locked."
-2026-12-31,2027-01-04,8,action,Cash,,USD,-120000.0,MMF-USD-A,"TRS redeems USD 120,000 from MMF-USD-A.","Bank cash -20,000 is below the USD 100,000 operating minimum."
-2026-12-31,2027-01-05,1,event,Interest,,EUR,27694.66,MMF-EUR-A,"TRS receives EUR 27,695 interest on MMF-EUR-A for Dec 2026 (paid on business day 2).",
-2026-12-31,2027-01-05,2,action,Cash,,EUR,27694.66,MMF-EUR-A,"TRS invests EUR 27,695 in MMF-EUR-A.","Bank cash 122,168 is above the EUR 94,473 operating minimum."
-2026-12-31,2027-01-05,3,event,Interest,,GBP,73367.0,MMF-GBP-A,"TRS receives GBP 73,367 interest on MMF-GBP-A for Dec 2026 (paid on business day 2).",
-2026-12-31,2027-01-05,4,action,Cash,,GBP,73367.0,MMF-GBP-A,"TRS invests GBP 73,367 in MMF-GBP-A.","Bank cash 152,063 is above the GBP 78,696 operating minimum."
-2026-12-31,2027-01-05,5,event,Interest,,CHF,-210.81,TRS-BKA-CHF-DEP,TRS receives CHF -211 interest on TRS-BKA-CHF-DEP for Dec 2026 (paid on business day 2).,
-2026-12-31,2027-01-05,6,event,Interest,,USD,376042.87,MMF-USD-A,"TRS receives USD 376,043 interest on MMF-USD-A for Dec 2026 (paid on business day 2).",
-2026-12-31,2027-01-05,7,action,Cash,,USD,376042.87,MMF-USD-A,"TRS invests USD 376,043 in MMF-USD-A.","Bank cash 476,043 is above the USD 100,000 operating minimum."
+2027-01-01,2027-01-04,1,event,Group flows,US,USD,-120000.0,F10,"US pays USD 120,000: office rent.",
+2027-01-01,2027-01-04,2,event,Deposits,MGT,GBP,3330864.48,ICD-MGT-GBP-20261002,"ICD-MGT-GBP-20261002 matures: GBP 3,330,864 (principal 3,300,000 + interest 30,864) goes back on MGT's on-call account.",
+2027-01-01,2027-01-04,3,event,Deposits,CH,CHF,1599415.11,ICD-CH-CHF-20261002,"ICD-CH-CHF-20261002 matures: CHF 1,599,415 (principal 1,600,000 + interest -585) goes back on CH's on-call account.",
+2027-01-01,2027-01-04,4,event,Deposits,EU,EUR,9658656.0,ICD-EU-EUR-20261002,"ICD-EU-EUR-20261002 matures: EUR 9,658,656 (principal 9,600,000 + interest 58,656) goes back on EU's on-call account.",
+2027-01-01,2027-01-04,5,action,Deposits,MGT,GBP,2700000.0,ICD-MGT-GBP-20270104,"MGT places GBP 2,700,000 with TRS for 3 months at a fixed 3.886%, maturing 05 Apr 2027 (ICD-MGT-GBP-20270104, rolling ICD-MGT-GBP-20261002).","A deposit matured today. MGT's on-call GBP balance is projected to fall no lower than 5,964,076 over the next 3 months; keeping 3,206,633 for about a month of OPEX leaves 2,757,443 that can be locked."
+2027-01-01,2027-01-04,6,action,Deposits,CH,CHF,1500000.0,ICD-CH-CHF-20270104,"CH places CHF 1,500,000 with TRS for 3 months at a fixed -0.140%, maturing 05 Apr 2027 (ICD-CH-CHF-20270104, rolling ICD-CH-CHF-20261002).","A deposit matured today. CH's on-call CHF balance is projected to fall no lower than 2,096,211 over the next 3 months; keeping 520,716 for about a month of OPEX leaves 1,575,495 that can be locked."
+2027-01-01,2027-01-04,7,action,Deposits,EU,EUR,10000000.0,ICD-EU-EUR-20270104,"EU places EUR 10,000,000 with TRS for 3 months at a fixed 2.599%, maturing 05 Apr 2027 (ICD-EU-EUR-20270104, rolling ICD-EU-EUR-20261002).","A deposit matured today. EU's on-call EUR balance is projected to fall no lower than 10,407,837 over the next 3 months; keeping 406,004 for about a month of OPEX leaves 10,001,833 that can be locked."
+2027-01-01,2027-01-04,8,action,Cash,,USD,-120000.0,MMF-USD-A,"TRS redeems USD 120,000 from MMF-USD-A.","Bank cash -20,000 is below the USD 100,000 operating minimum."
+2027-01-01,2027-01-05,1,event,Interest,,EUR,27694.66,MMF-EUR-A,"TRS receives EUR 27,695 interest on MMF-EUR-A for Dec 2026 (paid on business day 2).",
+2027-01-01,2027-01-05,2,action,Cash,,EUR,27694.66,MMF-EUR-A,"TRS invests EUR 27,695 in MMF-EUR-A.","Bank cash 122,168 is above the EUR 94,473 operating minimum."
+2027-01-01,2027-01-05,3,event,Interest,,GBP,73367.0,MMF-GBP-A,"TRS receives GBP 73,367 interest on MMF-GBP-A for Dec 2026 (paid on business day 2).",
+2027-01-01,2027-01-05,4,action,Cash,,GBP,73367.0,MMF-GBP-A,"TRS invests GBP 73,367 in MMF-GBP-A.","Bank cash 152,063 is above the GBP 78,696 operating minimum."
+2027-01-01,2027-01-05,5,event,Interest,,CHF,-210.81,TRS-BKA-CHF-DEP,TRS receives CHF -211 interest on TRS-BKA-CHF-DEP for Dec 2026 (paid on business day 2).,
+2027-01-01,2027-01-05,6,event,Interest,,USD,376042.87,MMF-USD-A,"TRS receives USD 376,043 interest on MMF-USD-A for Dec 2026 (paid on business day 2).",
+2027-01-01,2027-01-05,7,action,Cash,,USD,376042.87,MMF-USD-A,"TRS invests USD 376,043 in MMF-USD-A.","Bank cash 476,043 is above the USD 100,000 operating minimum."
+2027-01-01,2027-01-11,1,event,Group flows,MGT,GBP,7589804.82,F01,"MGT receives GBP 7,589,805: management fees received from managed funds.",
+2027-01-01,2027-01-11,2,event,Group flows,US,USD,5042271.91,F02,"US receives USD 5,042,272: management fees received from managed funds.",
+2027-01-01,2027-01-11,3,event,Group flows,CH,CHF,1785854.64,F03,"CH receives CHF 1,785,855: management fees received from managed funds.",
+2027-01-01,2027-01-11,4,action,Cash,,GBP,7589804.82,MMF-GBP-A,"TRS invests GBP 7,589,805 in MMF-GBP-A.","Bank cash 7,668,501 is above the GBP 78,696 operating minimum."
+2027-01-01,2027-01-11,5,action,Cash,,CHF,1785643.83,TRS-BKA-CHF-DEP,"TRS invests CHF 1,785,644 in TRS-BKA-CHF-DEP.","Bank cash 1,872,644 is above the CHF 87,000 operating minimum."
+2027-01-01,2027-01-11,6,action,Cash,,USD,5042271.91,MMF-USD-A,"TRS invests USD 5,042,272 in MMF-USD-A.","Bank cash 5,142,272 is above the USD 100,000 operating minimum."
